@@ -12,107 +12,120 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 :root{
-  --ocean:#0b1d26; --ocean-2:#102833; --land-off:#1a313c; --land:#d9ceb5; --land-hover:#efe5cd;
-  --border:#0b1d26; --ink:#f3ecdc; --ink-2:#a9bcc4; --panel:#13303c; --line:#24485a;
+  --ocean:#0b1d26; --land:#d9ceb5; --ink:#f3ecdc; --ink-2:#a9bcc4; --panel:#13303c; --line:#24485a;
   --good:#3fae7a; --close:#e3b341; --bad:#e0574f; --accent:#e3b341;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--ocean);color:var(--ink);font-family:Manrope,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--ocean);color:var(--ink);font-family:Manrope,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 ::selection{background:var(--accent);color:var(--ocean)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-h1,h2,.big{font-family:"Bricolage Grotesque",Manrope,sans-serif}
-
-#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-.c{fill:var(--land-off);stroke:var(--border);stroke-width:.6;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .25s}
-.c.on{fill:var(--land);cursor:pointer}
-@media (hover:hover){.c.on:hover{fill:var(--land-hover)}}
-.c.g1{fill:var(--good)} .c.g2{fill:var(--close)} .c.g3{fill:var(--bad)}
-.c.miss{fill:var(--bad);transition:none}
-.c.target{animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{0%,100%{fill:var(--bad)}50%{fill:var(--accent)}}
-.dot{fill:var(--land);stroke:var(--border);stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer;fill-opacity:.9}
-.dot.off{display:none}
-.dot.g1{fill:var(--good)}.dot.g2{fill:var(--close)}.dot.g3{fill:var(--bad)}.dot.miss{fill:var(--bad)}
-.dot.target{animation:pulse 1s ease-in-out infinite}
-.grat{fill:none;stroke:#163542;stroke-width:.5;vector-effect:non-scaling-stroke}
-.sphere{fill:var(--ocean-2)}
+h1,.big{font-family:"Bricolage Grotesque",Manrope,sans-serif}
+#map{position:fixed;inset:0}
+.maplibregl-canvas{outline:none}
+#credit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 2px);font-size:10px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap}
+#credit[hidden]{display:none}
 
 /* Spiel-Leiste */
 #hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 12px) 16px 0;display:none;justify-content:center;pointer-events:none}
-.prompt{pointer-events:auto;background:rgba(14,36,46,.92);border:1px solid var(--line);border-radius:18px;padding:10px 20px 12px;text-align:center;min-width:min(420px,100%);max-width:100%;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.prompt small{display:block;font-size:13px;color:var(--ink-2);letter-spacing:.02em}
+.prompt{pointer-events:auto;background:rgba(14,36,46,.94);border:1px solid var(--line);border-radius:18px;padding:10px 20px 12px;text-align:center;width:min(460px,100%);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.prompt small{display:block;font-size:13px;color:var(--ink-2)}
 .prompt .big{font-size:clamp(24px,4.4vw,36px);font-weight:800;line-height:1.1;overflow-wrap:anywhere;hyphens:auto}
-.prompt .meta{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.bar{height:3px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translate(-50%,10px);opacity:0;background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;transition:.2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+.prompt.pop .big{animation:pop .18s ease-out}
+@keyframes pop{from{opacity:.2;transform:translateY(4px)}}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.meta b{color:var(--ink)}
+.hearts{display:inline-flex;gap:3px}
+.hearts svg{width:16px;height:16px}
+.time.low{color:var(--bad);font-weight:700}
+.bar{height:4px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translate(-50%,8px);opacity:0;background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;transition:opacity .15s,transform .15s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.good{border-color:var(--good)} #toast.bad{border-color:var(--bad)}
 #tools{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:none;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
 #tools>div{display:flex;gap:8px}
-.tb{pointer-events:auto;height:48px;min-width:48px;padding:0 16px;border-radius:14px;background:rgba(19,48,60,.94);border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.tb{pointer-events:auto;height:48px;min-width:48px;padding:0 16px;border-radius:14px;background:rgba(19,48,60,.95);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px}
 .tb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tb.primary{background:var(--accent);color:#1c1405;border-color:var(--accent)}
 .tb[hidden]{display:none}
 
 /* Menü & Ergebnis */
-.sheet{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(180deg,rgba(11,29,38,.55),rgba(11,29,38,.88));overflow:auto}
+.sheet{position:fixed;inset:0;display:flex;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(180deg,rgba(11,29,38,.45),rgba(11,29,38,.85));overflow:auto;-webkit-overflow-scrolling:touch}
 .sheet[hidden]{display:none}
-.card{width:100%;max-width:560px;background:rgba(16,40,51,.96);border:1px solid var(--line);border-radius:24px;padding:28px 24px;box-shadow:0 20px 60px rgba(0,0,0,.45);margin:auto}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.card{width:100%;max-width:580px;background:rgba(16,40,51,.97);border:1px solid var(--line);border-radius:24px;padding:26px 24px;box-shadow:0 20px 60px rgba(0,0,0,.45);margin:auto}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:4px}
 .brand svg{width:40px;height:40px;flex:none}
 h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
-.lead{margin:6px 0 22px;color:var(--ink-2);line-height:1.5}
+.lead{margin:6px 0 4px;color:var(--ink-2);line-height:1.5}
 .lbl{font-size:13px;font-weight:700;color:var(--ink-2);margin:18px 0 8px;letter-spacing:.03em}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.opt{border:1px solid var(--line);background:var(--ocean);border-radius:14px;padding:12px 14px;text-align:left;font-weight:700;min-height:48px;transition:border-color .15s,background .15s}
+.opt{border:1px solid var(--line);background:var(--ocean);border-radius:14px;padding:11px 14px;text-align:left;font-weight:700;min-height:48px;transition:border-color .15s,background .15s}
 .opt span{display:block;font-weight:400;font-size:13px;color:var(--ink-2);margin-top:2px}
-.chips .opt{padding:10px 14px;display:flex;align-items:center;gap:8px}
-.chips .opt em{font-style:normal;font-weight:600;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .opt[aria-pressed="true"]{border-color:var(--accent);background:#2a2a1c}
-.opt[aria-pressed="true"] em{color:var(--accent)}
-.start{margin-top:24px;width:100%;height:56px;border-radius:16px;background:var(--accent);color:#1c1405;font-weight:800;font-size:18px}
+.reg{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;min-width:150px;flex:1 1 150px}
+.reg em{white-space:nowrap;font-style:normal;font-weight:700;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.reg[aria-pressed="true"] em{color:var(--accent)}
+.reg .mini{grid-column:1/-1;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:6px}
+.reg .mini i{display:block;height:100%;background:var(--good)}
+.reg small{grid-column:1/-1;font-weight:400;font-size:12px;color:var(--ink-2)}
+.resume{border:1px solid var(--accent);background:#221f14;border-radius:16px;padding:14px 16px;margin-top:16px}
+.resume[hidden]{display:none}
+.resume p{margin:0 0 10px;line-height:1.4}
+.resume p b{display:block}
+.resume p span{color:var(--ink-2);font-size:14px}
+.resume .row{margin-top:0}
+.start{margin-top:22px;width:100%;height:56px;border-radius:16px;background:var(--accent);color:#1c1405;font-weight:800;font-size:18px}
 .start:active{transform:translateY(1px)}
 .best{margin-top:12px;text-align:center;font-size:13px;color:var(--ink-2);min-height:1em}
-.score{display:flex;align-items:baseline;gap:10px;margin:4px 0 6px}
+.score{display:flex;align-items:baseline;gap:10px;margin:4px 0 6px;flex-wrap:wrap}
 .score .big{font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--ink-2);font-size:14px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;background:var(--accent);color:#1c1405;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:800}
+.stats{display:flex;gap:16px;flex-wrap:wrap;color:var(--ink-2);font-size:14px;font-variant-numeric:tabular-nums}
 .stats b{color:var(--ink)}
 .stats i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.miss-list{list-style:none;padding:0;margin:8px 0 0;max-height:34vh;overflow:auto;border-top:1px solid var(--line)}
+.conf{margin-top:16px}
+.conf .top{display:flex;justify-content:space-between;font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.conf .top b{color:var(--ink)}
+.conf .track{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.conf .track i{display:block;height:100%;background:var(--good);transition:width .6s ease-out}
+.miss-list{list-style:none;padding:0;margin:8px 0 0;max-height:30vh;overflow:auto;border-top:1px solid var(--line)}
 .miss-list li{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px}
 .miss-list li span{color:var(--ink-2);text-align:right}
 .row{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
-.row .start{margin-top:0;flex:1;min-width:180px}
-.ghost{flex:1;min-width:140px;height:56px;border-radius:16px;border:1px solid var(--line);font-weight:700}
-.empty{color:var(--ink-2);padding:12px 0 0}
-#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
-@media (max-width:480px){h1{font-size:32px}.card{padding:22px 18px}.tb .t{display:none}.tb{padding:0 14px}}
+.row .start{margin-top:0;flex:1;min-width:170px}
+.ghost{flex:1;min-width:120px;height:56px;border-radius:16px;border:1px solid var(--line);font-weight:700}
+.resume .start,.resume .ghost{height:48px;font-size:16px}
+[hidden]{display:none!important}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink-2);padding:24px;text-align:center}
+@media (max-width:480px){h1{font-size:32px}.card{padding:22px 18px}.tb .t{display:none}.tb{padding:0 14px}.reg{min-width:130px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<svg id="map" aria-label="Weltkarte"></svg>
+<div id="map" aria-label="Weltkarte"></div>
+<div id="credit" hidden>Satellitenbilder: Esri, Maxar, Earthstar Geographics</div>
 <div id="loading">Karte wird geladen …</div>
 
-<div id="hud"><div class="prompt" role="status" aria-live="polite">
+<div id="hud"><div class="prompt" id="prompt" role="status" aria-live="polite">
   <small id="pAsk">Wo liegt</small>
   <div class="big" id="pName"></div>
-  <div class="meta"><span id="pCount"></span><span id="pTries"></span><span id="pTime">0:00</span></div>
+  <div class="meta"><span id="pLeft"></span><span id="pMid"></span><span id="pTime" class="time">0:00</span></div>
   <div class="bar"><i id="pBar"></i></div>
 </div></div>
 <div id="toast"></div>
 <div id="tools">
   <div>
-    <button class="tb" id="bQuit" aria-label="Beenden"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Menü</span></button>
+    <button class="tb" id="bQuit" aria-label="Zum Menü (Runde wird gespeichert)"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Menü</span></button>
     <button class="tb" id="bFit" aria-label="Ansicht zurücksetzen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="tb" id="bView" aria-label="Kartenansicht wechseln"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="t" id="bViewT">Satellit</span></button>
   </div>
   <div>
-    <button class="tb" id="bSkip"><svg viewBox="0 0 24 24"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"/></svg><span class="t">Überspringen</span></button>
+    <button class="tb" id="bSkip"><svg viewBox="0 0 24 24"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"/></svg><span class="t">Auflösen</span></button>
     <button class="tb primary" id="bNext" hidden><span>Weiter</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
 </div>
@@ -122,22 +135,65 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
     <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#13303c" stroke="#e3b341" stroke-width="2"/><path d="M20 9c-4.4 0-8 3.4-8 7.8C12 23 20 31 20 31s8-8 8-14.2C28 12.4 24.4 9 20 9z" fill="#e3b341"/><circle cx="20" cy="17" r="3" fill="#13303c"/></svg>
     <h1>Wo liegt?</h1>
   </div>
-  <p class="lead">Ein Name erscheint, du tippst die richtige Stelle auf der Karte an. Mit zwei Fingern zoomen und verschieben.</p>
-  <div class="lbl">Kategorie</div>
-  <div class="seg" id="modes">
-    <button class="opt" data-mode="country" aria-pressed="true">Länder<span>Wo liegt Peru?</span></button>
-    <button class="opt" data-mode="capital" aria-pressed="false">Hauptstädte<span>Tippe das Land zur Stadt</span></button>
+  <p class="lead">Ein Name erscheint, du tippst die richtige Stelle auf der Karte an.</p>
+
+  <div class="resume" id="resume" hidden>
+    <p><b>Angefangene Runde</b><span id="resumeInfo"></span></p>
+    <div class="row">
+      <button class="start" id="bResume">Weitermachen</button>
+      <button class="ghost" id="bDiscard">Neue Runde</button>
+    </div>
   </div>
-  <div class="lbl">Region</div>
+
+  <div class="lbl">Kategorie</div>
+  <div class="seg" data-key="mode">
+    <button class="opt" data-val="country">Länder<span>Wo liegt Peru?</span></button>
+    <button class="opt" data-val="capital">Hauptstädte<span>Tippe das Land zur Stadt</span></button>
+  </div>
+
+  <div class="lbl">Region <span style="font-weight:400">· wie sicher du schon bist</span></div>
   <div class="chips" id="regions"></div>
+
+  <div class="lbl">Spielart</div>
+  <div class="seg" data-key="play">
+    <button class="opt" data-val="learn">Lernen<span>3 Versuche, ohne Druck</span></button>
+    <button class="opt" data-val="comp">Wettkampf<span>Ein Versuch, Punkte sammeln</span></button>
+  </div>
+  <div id="compOpts">
+    <div class="lbl">Wettkampf-Regeln</div>
+    <div class="seg" data-key="rule">
+      <button class="opt" data-val="time">Auf Zeit<span>So viele wie möglich</span></button>
+      <button class="opt" data-val="lives">Mit 3 Leben<span>Bis die Leben weg sind</span></button>
+      <button class="opt" data-val="both">Zeit + Leben<span>Beides zusammen</span></button>
+    </div>
+    <div id="durOpts">
+      <div class="lbl">Zeit</div>
+      <div class="chips" data-key="dur">
+        <button class="opt" data-val="60">1 Minute</button>
+        <button class="opt" data-val="120">2 Minuten</button>
+        <button class="opt" data-val="300">5 Minuten</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lbl">Kartenansicht</div>
+  <div class="seg" data-key="view">
+    <button class="opt" data-val="map">Karte<span>Klar und schlicht</span></button>
+    <button class="opt" data-val="sat">Satellit<span>Echte Luftbilder</span></button>
+  </div>
+
   <button class="start" id="bStart">Los geht’s</button>
   <div class="best" id="best"></div>
 </div></section>
 
 <section class="sheet" id="result" hidden><div class="card">
   <div class="lbl" id="rTitle" style="margin-top:0"></div>
-  <div class="score"><span class="big" id="rPct"></span><span id="rSub" style="color:var(--ink-2)"></span></div>
+  <div class="score"><span class="big" id="rBig"></span><span id="rSub" style="color:var(--ink-2)"></span><span class="badge" id="rRecord" hidden>Neuer Rekord</span></div>
   <div class="stats" id="rStats"></div>
+  <div class="conf">
+    <div class="top"><span id="rConfLbl"></span><b id="rConfVal"></b></div>
+    <div class="track"><i id="rConfBar"></i></div>
+  </div>
   <div class="lbl" id="rMissLbl">Noch üben</div>
   <ul class="miss-list" id="rMiss"></ul>
   <div class="row">
@@ -147,275 +203,419 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
   </div>
 </div></section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script>
-// [id, Name, Hauptstadt, Region, klein, lat, lon]
-const DATA = [["004","Afghanistan","Kabul","as",0,33,65],["024","Angola","Luanda","af",0,-12.5,18.5],["008","Albanien","Tirana","eu",0,41,20],["020","Andorra","Andorra la Vella","eu",1,42.5,1.5],["784","Vereinigte Arabische Emirate","Abu Dhabi","as",0,24,54],["032","Argentinien","Buenos Aires","sa",0,-34,-64],["051","Armenien","Eriwan","as",0,40,45],["028","Antigua und Barbuda","Saint John’s","na",1,17.1,-61.8],["036","Australien","Canberra","oc",0,-27,133],["040","Österreich","Wien","eu",0,47.3,13.3],["031","Aserbaidschan","Baku","as",0,40.5,47.5],["108","Burundi","Gitega","af",0,-3.5,30],["056","Belgien","Brüssel","eu",0,50.8,4],["204","Benin","Porto-Novo","af",0,9.5,2.3],["854","Burkina Faso","Ouagadougou","af",0,13,-2],["050","Bangladesch","Dhaka","as",0,24,90],["100","Bulgarien","Sofia","eu",0,43,25],["048","Bahrain","Manama","as",1,26,50.6],["044","Bahamas","Nassau","na",0,24.3,-76],["070","Bosnien und Herzegowina","Sarajevo","eu",0,44,18],["112","Belarus","Minsk","eu",0,53,28],["084","Belize","Belmopan","na",0,17.3,-88.7],["068","Bolivien","Sucre","sa",0,-17,-65],["076","Brasilien","Brasília","sa",0,-10,-55],["052","Barbados","Bridgetown","na",1,13.2,-59.5],["096","Brunei","Bandar Seri Begawan","as",0,4.5,114.7],["064","Bhutan","Thimphu","as",0,27.5,90.5],["072","Botswana","Gaborone","af",0,-22,24],["140","Zentralafrikanische Republik","Bangui","af",0,7,21],["124","Kanada","Ottawa","na",0,60,-95],["756","Schweiz","Bern","eu",0,47,8],["152","Chile","Santiago","sa",0,-30,-71],["156","China","Peking","as",0,35,105],["384","Elfenbeinküste","Yamoussoukro","af",0,8,-5],["120","Kamerun","Jaunde","af",0,6,12],["180","Demokratische Republik Kongo","Kinshasa","af",0,0,25],["178","Republik Kongo","Brazzaville","af",0,-1,15],["170","Kolumbien","Bogotá","sa",0,4,-72],["174","Komoren","Moroni","af",1,-12.2,44.3],["132","Kap Verde","Praia","af",1,16,-24],["188","Costa Rica","San José","na",0,10,-84],["192","Kuba","Havanna","na",0,21.5,-80],["196","Zypern","Nikosia","eu",0,35,33],["203","Tschechien","Prag","eu",0,49.8,15.5],["276","Deutschland","Berlin","eu",0,51,9],["262","Dschibuti","Dschibuti","af",0,11.5,43],["212","Dominica","Roseau","na",1,15.4,-61.3],["208","Dänemark","Kopenhagen","eu",0,56,10],["214","Dominikanische Republik","Santo Domingo","na",0,19,-70.7],["012","Algerien","Algier","af",0,28,3],["218","Ecuador","Quito","sa",0,-2,-77.5],["818","Ägypten","Kairo","af",0,27,30],["232","Eritrea","Asmara","af",0,15,39],["724","Spanien","Madrid","eu",0,40,-4],["233","Estland","Tallinn","eu",0,59,26],["231","Äthiopien","Addis Abeba","af",0,8,38],["246","Finnland","Helsinki","eu",0,64,26],["242","Fidschi","Suva","oc",0,-18,175],["250","Frankreich","Paris","eu",0,46,2],["583","Mikronesien","Palikir","oc",1,6.9,158.3],["266","Gabun","Libreville","af",0,-1,11.8],["826","Vereinigtes Königreich","London","eu",0,54,-2],["268","Georgien","Tiflis","as",0,42,43.5],["288","Ghana","Accra","af",0,8,-2],["324","Guinea","Conakry","af",0,11,-10],["270","Gambia","Banjul","af",0,13.5,-16.6],["624","Guinea-Bissau","Bissau","af",0,12,-15],["226","Äquatorialguinea","Malabo","af",0,2,10],["300","Griechenland","Athen","eu",0,39,22],["308","Grenada","St. George’s","na",1,12.1,-61.7],["320","Guatemala","Guatemala-Stadt","na",0,15.5,-90.2],["328","Guyana","Georgetown","sa",0,5,-59],["340","Honduras","Tegucigalpa","na",0,15,-86.5],["191","Kroatien","Zagreb","eu",0,45.2,15.5],["332","Haiti","Port-au-Prince","na",0,19,-72.4],["348","Ungarn","Budapest","eu",0,47,20],["360","Indonesien","Jakarta","as",0,-5,120],["356","Indien","New Delhi","as",0,20,77],["372","Irland","Dublin","eu",0,53,-8],["364","Iran","Teheran","as",0,32,53],["368","Irak","Bagdad","as",0,33,44],["352","Island","Reykjavík","eu",0,65,-18],["376","Israel","Jerusalem","as",0,31.5,35.1],["380","Italien","Rom","eu",0,42.8,12.8],["388","Jamaika","Kingston","na",0,18.3,-77.5],["400","Jordanien","Amman","as",0,31,36],["392","Japan","Tokio","as",0,36,138],["398","Kasachstan","Astana","as",0,48,68],["404","Kenia","Nairobi","af",0,1,38],["417","Kirgisistan","Bischkek","as",0,41,75],["116","Kambodscha","Phnom Penh","as",0,13,105],["296","Kiribati","Süd-Tarawa","oc",1,1.4,173],["659","St. Kitts und Nevis","Basseterre","na",1,17.3,-62.7],["410","Südkorea","Seoul","as",0,37,127.5],["XK","Kosovo","Pristina","eu",0,42.7,21.2],["414","Kuwait","Kuwait-Stadt","as",0,29.5,45.8],["418","Laos","Vientiane","as",0,18,105],["422","Libanon","Beirut","as",0,33.8,35.8],["430","Liberia","Monrovia","af",0,6.5,-9.5],["434","Libyen","Tripolis","af",0,25,17],["662","St. Lucia","Castries","na",1,13.9,-61],["438","Liechtenstein","Vaduz","eu",1,47.3,9.5],["144","Sri Lanka","Colombo","as",0,7,81],["426","Lesotho","Maseru","af",0,-29.5,28.5],["440","Litauen","Vilnius","eu",0,56,24],["442","Luxemburg","Luxemburg","eu",1,49.8,6.2],["428","Lettland","Riga","eu",0,57,25],["504","Marokko","Rabat","af",0,32,-5],["492","Monaco","Monaco","eu",1,43.7,7.4],["498","Moldau","Chișinău","eu",0,47,29],["450","Madagaskar","Antananarivo","af",0,-20,47],["462","Malediven","Malé","as",1,3.3,73],["484","Mexiko","Mexiko-Stadt","na",0,23,-102],["584","Marshallinseln","Majuro","oc",1,9,168],["807","Nordmazedonien","Skopje","eu",0,41.8,22],["466","Mali","Bamako","af",0,17,-4],["470","Malta","Valletta","eu",1,35.8,14.6],["104","Myanmar","Naypyidaw","as",0,22,98],["499","Montenegro","Podgorica","eu",0,42.5,19.3],["496","Mongolei","Ulan Bator","as",0,46,105],["508","Mosambik","Maputo","af",0,-18.2,35],["478","Mauretanien","Nouakchott","af",0,20,-12],["480","Mauritius","Port Louis","af",1,-20.3,57.6],["454","Malawi","Lilongwe","af",0,-13.5,34],["458","Malaysia","Kuala Lumpur","as",0,2.5,112.5],["516","Namibia","Windhoek","af",0,-22,17],["562","Niger","Niamey","af",0,16,8],["566","Nigeria","Abuja","af",0,10,8],["558","Nicaragua","Managua","na",0,13,-85],["528","Niederlande","Amsterdam","eu",0,52.5,5.8],["578","Norwegen","Oslo","eu",0,62,10],["524","Nepal","Kathmandu","as",0,28,84],["520","Nauru","Yaren","oc",1,-0.5,166.9],["554","Neuseeland","Wellington","oc",0,-41,174],["512","Oman","Maskat","as",0,21,57],["586","Pakistan","Islamabad","as",0,30,70],["591","Panama","Panama-Stadt","na",0,9,-80],["604","Peru","Lima","sa",0,-10,-76],["608","Philippinen","Manila","as",0,13,122],["585","Palau","Ngerulmud","oc",1,7.5,134.5],["598","Papua-Neuguinea","Port Moresby","oc",0,-6,147],["616","Polen","Warschau","eu",0,52,20],["408","Nordkorea","Pjöngjang","as",0,40,127],["620","Portugal","Lissabon","eu",0,39.5,-8],["600","Paraguay","Asunción","sa",0,-23,-58],["275","Palästina","Ramallah","as",0,31.9,35.2],["634","Katar","Doha","as",0,25.5,51.3],["642","Rumänien","Bukarest","eu",0,46,25],["643","Russland","Moskau","eu",0,60,100],["646","Ruanda","Kigali","af",0,-2,30],["682","Saudi-Arabien","Riad","as",0,25,45],["729","Sudan","Khartum","af",0,15,30],["686","Senegal","Dakar","af",0,14,-14],["702","Singapur","Singapur","as",1,1.4,103.8],["090","Salomonen","Honiara","oc",0,-8,159],["694","Sierra Leone","Freetown","af",0,8.5,-11.5],["222","El Salvador","San Salvador","na",0,13.8,-88.9],["674","San Marino","San Marino","eu",1,43.8,12.4],["706","Somalia","Mogadischu","af",0,10,49],["688","Serbien","Belgrad","eu",0,44,21],["728","Südsudan","Juba","af",0,7,30],["678","São Tomé und Príncipe","São Tomé","af",1,1,7],["740","Suriname","Paramaribo","sa",0,4,-56],["703","Slowakei","Bratislava","eu",0,48.7,19.5],["705","Slowenien","Ljubljana","eu",0,46.1,14.8],["752","Schweden","Stockholm","eu",0,62,15],["748","Eswatini","Mbabane","af",0,-26.5,31.5],["690","Seychellen","Victoria","af",1,-4.6,55.7],["760","Syrien","Damaskus","as",0,35,38],["148","Tschad","N’Djamena","af",0,15,19],["768","Togo","Lomé","af",0,8,1.2],["764","Thailand","Bangkok","as",0,15,100],["762","Tadschikistan","Duschanbe","as",0,39,71],["795","Turkmenistan","Aschgabat","as",0,40,60],["626","Osttimor","Dili","as",0,-8.8,125.9],["776","Tonga","Nukuʻalofa","oc",1,-20,-175],["780","Trinidad und Tobago","Port of Spain","na",0,11,-61],["788","Tunesien","Tunis","af",0,34,9],["792","Türkei","Ankara","as",0,39,35],["798","Tuvalu","Funafuti","oc",1,-8,178],["158","Taiwan","Taipeh","as",0,23.5,121],["834","Tansania","Dodoma","af",0,-6,35],["800","Uganda","Kampala","af",0,1,32],["804","Ukraine","Kyjiw (Kiew)","eu",0,49,32],["858","Uruguay","Montevideo","sa",0,-33,-56],["840","Vereinigte Staaten","Washington, D.C.","na",0,38,-97],["860","Usbekistan","Taschkent","as",0,41,64],["336","Vatikanstadt","Vatikanstadt","eu",1,41.9,12.5],["670","St. Vincent und die Grenadinen","Kingstown","na",1,13.3,-61.2],["862","Venezuela","Caracas","sa",0,8,-66],["704","Vietnam","Hanoi","as",0,16.2,107.8],["548","Vanuatu","Port Vila","oc",0,-16,167],["882","Samoa","Apia","oc",1,-13.6,-172.3],["887","Jemen","Sanaa","as",0,15,48],["710","Südafrika","Pretoria","af",0,-29,24],["894","Sambia","Lusaka","af",0,-15,30],["716","Simbabwe","Harare","af",0,-20,30]];
+// [id, Name, Hauptstadt, Region, klein, lon, lat, [W,S,O,N], auf Karte]
+const DATA = [["004","Afghanistan","Kabul","as",0,65.93,33.82,[60.49,29.39,74.89,38.46],1],["024","Angola","Luanda","af",0,17.56,-12.31,[11.74,-18.02,24.05,-5.85],1],["008","Albanien","Tirana","eu",0,20.05,41.13,[19.28,39.65,21.03,42.65],1],["020","Andorra","Andorra la Vella","eu",1,1.56,42.54,[1.42,42.43,1.74,42.64],1],["784","Vereinigte Arabische Emirate","Abu Dhabi","as",0,54.3,23.9,[51.57,22.62,56.39,26.07],1],["032","Argentinien","Buenos Aires","sa",0,-64.75,-34.54,[-73.58,-52.36,-53.67,-21.8],1],["051","Armenien","Eriwan","as",0,44.94,40.29,[43.44,38.87,46.59,41.29],1],["028","Antigua und Barbuda","Saint John’s","na",1,-61.79,17.08,[-61.89,17,-61.68,17.17],1],["036","Australien","Canberra","oc",0,134.21,-25.63,[113.18,-39.15,153.62,-10.71],1],["040","Österreich","Wien","eu",0,14.11,47.59,[9.52,46.4,17.15,49],1],["031","Aserbaidschan","Baku","as",0,47.67,40.34,[45,38.4,50.37,41.89],1],["108","Burundi","Gitega","af",0,29.88,-3.36,[29.01,-4.46,30.81,-2.31],1],["056","Belgien","Brüssel","eu",0,4.65,50.64,[2.53,49.51,6.36,51.49],1],["204","Benin","Porto-Novo","af",0,2.33,9.64,[0.77,6.22,3.84,12.38],1],["854","Burkina Faso","Ouagadougou","af",0,-1.76,12.27,[-5.52,9.43,2.39,15.08],1],["050","Bangladesch","Dhaka","as",0,90.23,23.89,[88.02,20.79,92.63,26.57],1],["100","Bulgarien","Sofia","eu",0,25.21,42.77,[22.34,41.24,28.59,44.24],1],["048","Bahrain","Manama","as",1,50.54,26.04,[50.45,25.81,50.62,26.25],1],["044","Bahamas","Nassau","na",0,-78.04,24.7,[-78.44,24.29,-77.73,25.2],1],["070","Bosnien und Herzegowina","Sarajevo","eu",0,17.77,44.17,[15.74,42.56,19.58,45.28],1],["112","Belarus","Minsk","eu",0,28.02,53.52,[23.18,51.26,32.71,56.15],1],["084","Belize","Belmopan","na",0,-88.72,17.19,[-89.24,15.89,-88.08,18.48],1],["068","Bolivien","Sucre","sa",0,-64.7,-16.68,[-69.64,-22.89,-57.49,-9.71],1],["076","Brasilien","Brasília","sa",0,-53.24,-10.69,[-74,-33.74,-34.81,5.26],1],["052","Barbados","Bridgetown","na",1,-59.56,13.18,[-59.65,13.06,-59.43,13.32],1],["096","Brunei","Bandar Seri Begawan","as",0,114.59,4.49,[114.07,4.02,115.05,5.02],1],["064","Bhutan","Thimphu","as",0,90.4,27.41,[88.74,26.7,92.08,28.31],1],["072","Botswana","Gaborone","af",0,23.81,-22.17,[19.98,-26.85,29.36,-17.79],1],["140","Zentralafrikanische Republik","Bangui","af",0,20.46,6.57,[14.43,2.27,27.4,11],1],["124","Kanada","Ottawa","na",0,-99,58.59,[-141,41.68,-55.67,71.99],1],["756","Schweiz","Bern","eu",0,8.21,46.8,[5.97,45.83,10.46,47.78],1],["152","Chile","Santiago","sa",0,-70.95,-34.36,[-75.71,-53.88,-67.01,-17.51],1],["156","China","Peking","as",0,103.35,36.76,[73.61,20.26,134.75,53.56],1],["384","Elfenbeinküste","Yamoussoukro","af",0,-5.57,7.63,[-8.6,4.35,-2.51,10.72],1],["120","Kamerun","Jaunde","af",0,12.73,5.68,[8.53,1.68,16.18,13.08],1],["180","Demokratische Republik Kongo","Kinshasa","af",0,23.64,-2.87,[12.21,-13.45,31.28,5.31],1],["178","Republik Kongo","Brazzaville","af",0,15.22,-0.84,[11.13,-5,18.62,3.69],1],["170","Kolumbien","Bogotá","sa",0,-73.08,3.9,[-79.03,-4.24,-66.88,12.43],1],["174","Komoren","Moroni","af",1,43.34,-11.65,[43.23,-11.92,43.49,-11.37],1],["132","Kap Verde","Praia","af",1,-23.64,15.08,[-23.78,14.92,-23.45,15.33],1],["188","Costa Rica","San José","na",0,-84.19,9.98,[-85.91,8.07,-82.57,11.19],1],["192","Kuba","Havanna","na",0,-78.91,21.63,[-84.89,19.86,-74.14,23.19],1],["196","Zypern","Nikosia","eu",0,33.01,34.92,[32.3,34.57,34.05,35.18],1],["203","Tschechien","Prag","eu",0,15.32,49.74,[12.09,48.58,18.83,51.04],1],["276","Deutschland","Berlin","eu",0,10.35,51.03,[5.86,47.28,15.02,54.9],1],["262","Dschibuti","Dschibuti","af",0,42.56,11.75,[41.77,10.94,43.41,12.71],1],["212","Dominica","Roseau","na",1,-61.36,15.44,[-61.48,15.23,-61.25,15.63],1],["208","Dänemark","Kopenhagen","eu",0,9.35,56.23,[8.12,54.81,10.93,57.74],1],["214","Dominikanische Republik","Santo Domingo","na",0,-70.51,18.9,[-72,17.63,-68.34,19.91],1],["012","Algerien","Algier","af",0,2.63,28.06,[-8.69,18.99,11.97,37.09],1],["218","Ecuador","Quito","sa",0,-78.39,-1.44,[-80.96,-4.99,-75.25,1.46],1],["818","Ägypten","Kairo","af",0,29.88,26.46,[24.7,21.99,36.87,31.65],1],["232","Eritrea","Asmara","af",0,38.85,15.36,[36.43,12.38,43.12,18],1],["724","Spanien","Madrid","eu",0,-3.57,40.37,[-9.24,36.03,3.31,43.77],1],["233","Estland","Tallinn","eu",0,25.84,58.68,[23.43,57.52,28.15,59.64],1],["231","Äthiopien","Addis Abeba","af",0,39.61,8.61,[33,3.46,47.98,14.85],1],["246","Finnland","Helsinki","eu",0,26.21,64.26,[20.62,59.82,31.54,70.06],1],["242","Fidschi","Suva","oc",0,177.97,-17.82,[177.25,-18.26,178.67,-17.31],1],["250","Frankreich","Paris","eu",0,2.46,46.57,[-4.76,42.34,8.14,51.1],1],["583","Mikronesien","Palikir","oc",1,158.23,6.89,[158.13,6.79,158.33,6.98],1],["266","Gabun","Libreville","af",0,11.79,-0.59,[8.7,-3.92,14.48,2.3],1],["826","Vereinigtes Königreich","London","eu",0,-2.41,53.83,[-6.13,50.02,1.75,58.65],1],["268","Georgien","Tiflis","as",0,43.52,42.17,[39.98,41.07,46.67,43.57],1],["288","Ghana","Accra","af",0,-1.22,7.95,[-3.25,4.76,1.19,11.17],1],["324","Guinea","Conakry","af",0,-10.93,10.44,[-15.05,7.22,-7.68,12.67],1],["270","Gambia","Banjul","af",0,-15.4,13.45,[-16.82,13.06,-13.83,13.81],1],["624","Guinea-Bissau","Bissau","af",0,-14.92,12.06,[-16.71,10.94,-13.67,12.68],1],["226","Äquatorialguinea","Malabo","af",0,10.47,1.57,[9.39,0.96,11.33,2.3],1],["300","Griechenland","Athen","eu",0,22.57,39.46,[20,36.45,26.62,41.74],1],["308","Grenada","St. George’s","na",1,-61.68,12.12,[-61.78,12.01,-61.61,12.24],1],["320","Guatemala","Guatemala-Stadt","na",0,-90.37,15.69,[-92.23,13.74,-88.23,17.82],1],["328","Guyana","Georgetown","sa",0,-58.98,4.79,[-61.39,1.2,-56.48,8.55],1],["340","Honduras","Tegucigalpa","na",0,-86.62,14.83,[-89.36,12.98,-83.16,16.02],1],["191","Kroatien","Zagreb","eu",0,16.42,45.16,[13.52,42.94,19.4,46.53],1],["332","Haiti","Port-au-Prince","na",0,-72.68,18.93,[-74.48,18.04,-71.65,19.93],1],["348","Ungarn","Budapest","eu",0,19.38,47.17,[16.09,45.75,22.88,48.55],1],["360","Indonesien","Jakarta","as",0,114.01,-0.19,[108.91,-4.17,118.99,4.37],1],["356","Indien","New Delhi","as",0,79.53,22.8,[68.16,8.08,97.34,35.5],1],["372","Irland","Dublin","eu",0,-8.14,53.16,[-10.39,51.47,-6.03,55.37],1],["364","Iran","Teheran","as",0,54.44,32.53,[44.02,25.1,63.3,39.77],1],["368","Irak","Bagdad","as",0,43.77,33.01,[38.77,29.06,48.54,37.37],1],["352","Island","Reykjavík","eu",0,-18.58,65,[-24.47,63.41,-13.56,66.53],1],["376","Israel","Jerusalem","as",0,35,31.45,[34.25,29.48,35.91,33.43],1],["380","Italien","Rom","eu",0,12.3,43.49,[6.63,37.94,18.48,47.08],1],["388","Jamaika","Kingston","na",0,-77.31,18.16,[-78.34,17.71,-76.21,18.52],1],["400","Jordanien","Amman","as",0,36.76,31.24,[34.95,29.19,39.29,33.37],1],["392","Japan","Tokio","as",0,137.88,36.63,[130.89,33.49,141.99,41.5],1],["398","Kasachstan","Astana","as",0,67.25,48.36,[46.61,40.61,87.32,55.39],1],["404","Kenia","Nairobi","af",0,37.8,0.6,[33.9,-4.69,41.88,5.49],1],["417","Kirgisistan","Bischkek","as",0,74.51,41.47,[69.23,39.21,80.25,43.24],1],["116","Kambodscha","Phnom Penh","as",0,104.91,12.72,[102.32,10.41,107.61,14.7],1],["296","Kiribati","Süd-Tarawa","oc",1,-157.37,1.85,[-157.58,1.73,-157.18,2.03],1],["659","St. Kitts und Nevis","Basseterre","na",1,-62.75,17.33,[-62.84,17.23,-62.63,17.4],1],["410","Südkorea","Seoul","as",0,127.87,36.45,[126.16,34.31,129.57,38.62],1],["XK","Kosovo","Pristina","eu",0,20.87,42.57,[20.03,41.85,21.75,43.26],1],["414","Kuwait","Kuwait-Stadt","as",0,47.56,29.32,[46.53,28.53,48.44,30.1],1],["418","Laos","Vientiane","as",0,103.78,18.49,[100.12,13.92,107.65,22.5],1],["422","Libanon","Beirut","as",0,35.88,33.92,[35.11,33.07,36.59,34.68],1],["430","Liberia","Monrovia","af",0,-9.32,6.45,[-11.51,4.35,-7.4,8.54],1],["434","Libyen","Tripolis","af",0,18.07,27.02,[9.31,19.5,25.15,33.18],1],["662","St. Lucia","Castries","na",1,-60.97,13.89,[-61.07,13.72,-60.89,14.09],1],["438","Liechtenstein","Vaduz","eu",1,9.54,47.14,[9.48,47.06,9.61,47.27],1],["144","Sri Lanka","Colombo","as",0,80.7,7.61,[79.71,5.95,81.88,9.81],1],["426","Lesotho","Maseru","af",0,28.23,-29.58,[27.05,-30.64,29.39,-28.58],1],["440","Litauen","Vilnius","eu",0,23.9,55.32,[21.05,53.89,26.78,56.41],1],["442","Luxemburg","Luxemburg","eu",1,6.07,49.77,[5.73,49.45,6.49,50.17],1],["428","Lettland","Riga","eu",0,24.92,56.86,[21.02,55.67,28.2,58.06],1],["504","Marokko","Rabat","af",0,-8.73,29.77,[-17,21.42,-1.06,35.93],1],["492","Monaco","Monaco","eu",1,7.41,43.75,[7.38,43.73,7.44,43.77],1],["498","Moldau","Chișinău","eu",0,28.47,47.19,[26.62,45.45,30.13,48.48],1],["450","Madagaskar","Antananarivo","af",0,46.74,-19.32,[43.26,-25.57,50.48,-12.08],1],["462","Malediven","Malé","as",1,73.5,4.2,[73.47,4.15,73.53,4.25],1],["484","Mexiko","Mexiko-Stadt","na",0,-102.15,23.92,[-117.13,14.54,-86.77,32.72],1],["584","Marshallinseln","Majuro","oc",1,171.19,7.11,[171.04,7.07,171.39,7.17],1],["807","Nordmazedonien","Skopje","eu",0,21.68,41.6,[20.45,40.85,23.01,42.36],1],["466","Mali","Bamako","af",0,-3.59,17.32,[-12.28,10.14,4.24,25],1],["470","Malta","Valletta","eu",1,14.44,35.89,[14.35,35.82,14.57,35.98],1],["104","Myanmar","Naypyidaw","as",0,96.49,21.15,[92.18,10.03,101.15,28.52],1],["499","Montenegro","Podgorica","eu",0,19.24,42.79,[18.44,41.87,20.35,43.54],1],["496","Mongolei","Ulan Bator","as",0,103.12,46.96,[87.74,41.6,119.9,52.12],1],["508","Mosambik","Maputo","af",0,35.6,-17.2,[30.22,-26.86,40.84,-10.46],1],["478","Mauretanien","Nouakchott","af",0,-10.37,20.22,[-17.06,14.74,-4.82,27.29],1],["480","Mauritius","Port Louis","af",1,57.57,-20.28,[57.32,-20.51,57.79,-19.99],1],["454","Malawi","Lilongwe","af",0,34.28,-13.21,[32.67,-17.13,35.89,-9.39],1],["458","Malaysia","Kuala Lumpur","as",0,114.72,3.62,[109.54,0.86,119.27,6.99],1],["516","Namibia","Windhoek","af",0,17.2,-22.07,[11.72,-28.94,25.26,-16.97],1],["562","Niger","Niamey","af",0,9.33,17.41,[0.16,11.7,15.96,23.52],1],["566","Nigeria","Abuja","af",0,8.08,9.59,[2.69,4.28,14.63,13.87],1],["558","Nicaragua","Managua","na",0,-85.03,12.85,[-87.67,10.74,-83.16,15.01],1],["528","Niederlande","Amsterdam","eu",0,5.63,52.28,[3.45,50.75,7.2,53.44],1],["578","Norwegen","Oslo","eu",0,12.16,63.79,[4.91,58.02,30.96,71.09],1],["524","Nepal","Kathmandu","as",0,83.95,28.26,[80.05,26.36,88.16,30.39],1],["520","Nauru","Yaren","oc",1,166.93,-0.52,[166.91,-0.55,166.96,-0.49],1],["554","Neuseeland","Wellington","oc",0,170.61,-43.95,[166.48,-46.63,174.37,-40.49],1],["512","Oman","Maskat","as",0,56.06,20.56,[51.98,16.65,59.84,24.98],1],["586","Pakistan","Islamabad","as",0,69.17,29.88,[60.84,23.75,77.05,37.04],1],["591","Panama","Panama-Stadt","na",0,-80.11,8.53,[-83.03,7.22,-77.2,9.6],1],["604","Peru","Lima","sa",0,-74.42,-9.11,[-81.34,-18.35,-68.69,-0.04],1],["608","Philippinen","Manila","as",0,121.42,15.95,[119.76,12.57,124.14,18.62],1],["585","Palau","Ngerulmud","oc",1,134.58,7.51,[134.51,7.36,134.66,7.71],1],["598","Papua-Neuguinea","Port Moresby","oc",0,144.23,-6.6,[140.86,-10.65,150.85,-2.61],1],["616","Polen","Warschau","eu",0,19.42,52.11,[14.13,49.02,24.1,54.84],1],["408","Nordkorea","Pjöngjang","as",0,127.16,40.14,[124.35,37.72,130.69,43],1],["620","Portugal","Lissabon","eu",0,-7.98,39.65,[-9.48,37.01,-6.21,42.14],1],["600","Paraguay","Asunción","sa",0,-58.44,-23.21,[-62.65,-27.55,-54.24,-19.29],1],["275","Palästina","Ramallah","as",0,35.25,31.95,[34.87,31.35,35.57,32.54],1],["634","Katar","Doha","as",0,51.18,25.3,[50.76,24.57,51.61,26.15],1],["642","Rumänien","Bukarest","eu",0,24.98,45.85,[20.24,43.67,29.71,48.26],1],["643","Russland","Moskau","eu",0,95.53,65.89,[27.35,41.2,190.27,77.73],1],["646","Ruanda","Kigali","af",0,29.92,-1.99,[28.86,-2.81,30.88,-1.06],1],["682","Saudi-Arabien","Riad","as",0,44.67,24.09,[34.62,16.37,55.64,32.13],1],["729","Sudan","Khartum","af",0,29.91,15.97,[21.83,8.67,38.61,22.2],1],["686","Senegal","Dakar","af",0,-14.47,14.36,[-17.53,12.33,-11.38,16.68],1],["702","Singapur","Singapur","as",1,103.82,1.36,[103.65,1.27,104,1.45],1],["090","Salomonen","Honiara","oc",0,160.17,-9.62,[159.61,-9.93,160.82,-9.27],1],["694","Sierra Leone","Freetown","af",0,-11.79,8.57,[-13.29,6.91,-10.28,10],1],["222","El Salvador","San Salvador","na",0,-88.87,13.74,[-90.11,13.16,-87.72,14.43],1],["674","San Marino","San Marino","eu",1,12.46,43.94,[12.4,43.89,12.52,43.99],1],["706","Somalia","Mogadischu","af",0,45.68,4.74,[40.96,-1.7,51.39,11.98],1],["688","Serbien","Belgrad","eu",0,20.81,44.21,[18.84,42.24,22.98,46.17],1],["728","Südsudan","Juba","af",0,30.25,7.31,[24.15,3.49,35.27,12.22],1],["678","São Tomé und Príncipe","São Tomé","af",1,6.61,0.24,[6.47,0.05,6.75,0.41],1],["740","Suriname","Paramaribo","sa",0,-55.91,4.13,[-58.06,1.84,-53.99,5.99],1],["703","Slowakei","Bratislava","eu",0,19.47,48.71,[16.86,47.76,22.54,49.6],1],["705","Slowenien","Ljubljana","eu",0,14.8,46.12,[13.38,45.43,16.52,46.86],1],["752","Schweden","Stockholm","eu",0,16.25,62.43,[11.15,55.35,24.15,69.04],1],["748","Eswatini","Mbabane","af",0,31.48,-26.56,[30.79,-27.31,32.11,-25.74],1],["690","Seychellen","Victoria","af",1,55.48,-4.66,[55.38,-4.79,55.54,-4.56],1],["760","Syrien","Damaskus","as",0,38.49,35.02,[35.76,32.32,42.36,37.3],1],["148","Tschad","N’Djamena","af",0,18.64,15.28,[13.45,7.48,23.98,23.45],1],["768","Togo","Lomé","af",0,0.96,8.52,[-0.09,6.09,1.78,11.12],1],["764","Thailand","Bangkok","as",0,101,15.1,[97.38,5.64,105.64,20.42],1],["762","Tadschikistan","Duschanbe","as",0,71.03,38.53,[67.35,36.68,75.12,41.03],1],["795","Turkmenistan","Aschgabat","as",0,59.45,39.13,[52.49,35.17,66.63,42.78],1],["626","Osttimor","Dili","as",0,125.92,-8.81,[124.92,-9.51,127.3,-8.32],1],["776","Tonga","Nukuʻalofa","oc",1,-175.22,-21.17,[-175.36,-21.26,-175.08,-21.07],1],["780","Trinidad und Tobago","Port of Spain","na",0,-61.29,10.42,[-61.9,10.06,-60.92,10.84],1],["788","Tunesien","Tunis","af",0,9.55,34.09,[7.5,30.23,11.54,37.34],1],["792","Türkei","Ankara","as",0,35.41,39.06,[26.09,35.83,44.82,42.06],1],["798","Tuvalu","Funafuti","oc",1,178,-8,[176.5,-9.5,179.5,-6.5],0],["158","Taiwan","Taipeh","as",0,120.96,23.75,[120.07,21.92,121.93,25.28],1],["834","Tansania","Dodoma","af",0,34.79,-6.27,[29.32,-11.72,40.46,-0.99],1],["800","Uganda","Kampala","af",0,32.37,1.27,[29.56,-1.47,34.98,4.22],1],["804","Ukraine","Kyjiw (Kiew)","eu",0,31.32,49.2,[22.13,45.23,40.13,52.35],1],["858","Uruguay","Montevideo","sa",0,-56.03,-32.79,[-58.44,-34.93,-53.12,-30.1],1],["840","Vereinigte Staaten","Washington, D.C.","na",0,-98.82,39.89,[-124.71,25.13,-66.99,49.37],1],["860","Usbekistan","Taschkent","as",0,63.29,41.78,[55.98,37.17,73.14,45.56],1],["336","Vatikanstadt","Vatikanstadt","eu",1,12.43,41.9,[12.43,41.9,12.44,41.91],1],["670","St. Vincent und die Grenadinen","Kingstown","na",1,-61.2,13.25,[-61.28,13.14,-61.12,13.36],1],["862","Venezuela","Caracas","sa",0,-66.18,7.12,[-73.37,0.69,-59.83,12.18],1],["704","Vietnam","Hanoi","as",0,106.35,16.55,[102.13,8.58,109.45,23.34],1],["548","Vanuatu","Port Vila","oc",0,166.85,-15.23,[166.53,-15.64,167.2,-14.64],1],["882","Samoa","Apia","oc",1,-172.44,-13.63,[-172.78,-13.8,-172.18,-13.47],1],["887","Jemen","Sanaa","as",0,47.52,15.94,[42.66,12.61,53.08,19],1],["710","Südafrika","Pretoria","af",0,25.19,-28.97,[16.45,-34.79,32.88,-22.15],1],["894","Sambia","Lusaka","af",0,27.81,-13.46,[21.98,-18.04,33.66,-8.19],1],["716","Simbabwe","Harare","af",0,29.85,-19,[25.22,-22.4,33.01,-15.64],1]];
 const MAP_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json";
+const SAT_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const REGIONS = [
-  {id:'world', name:'Welt', box:null, rot:-11},
-  {id:'eu', name:'Europa', box:[[-25,34],[45,71]], rot:-11},
-  {id:'af', name:'Afrika', box:[[-20,-36],[55,38]], rot:-11},
-  {id:'as', name:'Asien', box:[[25,-11],[150,56]], rot:-11},
-  {id:'na', name:'Nord- & Mittelamerika', box:[[-170,6],[-52,72]], rot:-11},
-  {id:'sa', name:'Südamerika', box:[[-82,-56],[-34,13]], rot:-11},
-  {id:'oc', name:'Ozeanien', box:[[110,-48],[200,10]], rot:-160},
+  {id:'world', name:'Welt',      b:[[-170,-56],[190,76]]},
+  {id:'eu',    name:'Europa',    b:[[-25,34],[45,71]]},
+  {id:'af',    name:'Afrika',    b:[[-20,-36],[55,38]]},
+  {id:'as',    name:'Asien',     b:[[25,-11],[150,56]]},
+  {id:'na',    name:'Nord- & Mittelamerika', b:[[-170,6],[-52,72]]},
+  {id:'sa',    name:'Südamerika',b:[[-82,-56],[-34,13]]},
+  {id:'oc',    name:'Ozeanien',  b:[[110,-48],[200,12]]},
 ];
-const C = new Map(DATA.map(d => [d[0], {id:d[0], name:d[1], cap:d[2], reg:d[3], small:!!d[4], ll:[d[6],d[5]]}]));
+const C = new Map(DATA.map(d => [d[0], {id:d[0], name:d[1], cap:d[2], reg:d[3], small:!!d[4], c:[d[5],d[6]], bb:d[7], inMap:!!d[8]}]));
 const ALIAS = {'Kosovo':'XK','Somaliland':'706','N. Cyprus':'196'};
+const COL = {good:'#3fae7a', close:'#e3b341', bad:'#e0574f', accent:'#f4c95d', land:'#d9ceb5', off:'#1a313c', ocean:'#0b1d26'};
+const RULES = {time:'auf Zeit', lives:'mit 3 Leben', both:'Zeit + Leben'};
+const MODES = {country:'Länder', capital:'Hauptstädte'};
 
 const store = {
   get(k){ try{ return JSON.parse(localStorage.getItem('wl_'+k)); }catch(e){ return null; } },
-  set(k,v){ try{ localStorage.setItem('wl_'+k, JSON.stringify(v)); }catch(e){} }
+  set(k,v){ try{ localStorage.setItem('wl_'+k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem('wl_'+k); }catch(e){} }
 };
-
 const $ = s => document.querySelector(s);
-const svg = d3.select('#map');
-const root = svg.append('g');
-let W, H, projection, path, features = [], zoom, curK = 1;
-let settings = Object.assign({mode:'country', region:'world'}, store.get('settings') || {});
+const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const regionById = id => REGIONS.find(r => r.id === id);
+const HEART = on => `<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z" fill="${on ? COL.bad : 'none'}" stroke="${on ? COL.bad : '#5b7480'}" stroke-width="2"/></svg>`;
+
+let settings = Object.assign({mode:'country', region:'world', play:'learn', rule:'time', dur:120, view:'map'}, store.get('settings') || {});
+
+// ---------- Sicherheit (wie gut sitzt ein Land) ----------
+// Stufe 0–4 je Land und Kategorie: sofort richtig +1, im 2./3. Versuch −1, nicht gewusst = 0
+let mastery = store.get('mastery') || {country:{}, capital:{}};
+function updateMastery(mode, id, grade){
+  const m = mastery[mode] || (mastery[mode] = {});
+  const l = m[id] || 0;
+  m[id] = grade === 1 ? Math.min(4, l + 1) : grade === 2 ? Math.max(0, l - 1) : 0;
+  store.set('mastery', mastery);
+}
+function confidence(mode, region){
+  const ids = poolFor(region); if (!ids.length) return 0;
+  const m = mastery[mode] || {};
+  return Math.round(ids.reduce((s, id) => s + (m[id] || 0), 0) / (ids.length * 4) * 100);
+}
 
 // ---------- Karte ----------
-async function loadMap(){
-  const topo = await (await fetch(MAP_URL)).json();
-  const fc = topojson.feature(topo, topo.objects.countries).features;
-  features = fc.filter(f => f.id !== '010').map(f => {
-    const id = ALIAS[f.properties.name] || f.id;
-    return {f, id, info: C.get(id)};
+let map, ready = false;
+function initMap(){
+  map = new maplibregl.Map({
+    container: 'map',
+    style: {
+      version: 8,
+      sources: { sat: {type:'raster', tiles:[SAT_URL], tileSize:256, maxzoom:19} },
+      layers: [
+        {id:'bg', type:'background', paint:{'background-color': COL.ocean}},
+        {id:'sat', type:'raster', source:'sat', layout:{visibility:'none'}, paint:{'raster-fade-duration':0}}
+      ]
+    },
+    bounds: REGIONS[0].b, renderWorldCopies: true, attributionControl: false,
+    dragRotate: false, pitchWithRotate: false, doubleClickZoom: false, maxZoom: 11, minZoom: 0.3,
+    fadeDuration: 0, maxPitch: 0
   });
+  map.touchZoomRotate.disableRotation();
+  map.keyboard.disableRotation();
+  return new Promise(res => map.on('load', res));
 }
-
-function bigPolyCentroid(f){
-  const g = f.geometry;
-  if (g.type !== 'MultiPolygon') return d3.geoCentroid(f);
-  let best = null, a = -1;
-  for (const p of g.coordinates){ const poly = {type:'Polygon', coordinates:p}; const ar = d3.geoArea(poly); if (ar > a){ a = ar; best = poly; } }
-  return d3.geoCentroid(best);
+async function loadCountries(){
+  const topo = await (await fetch(MAP_URL)).json();
+  const fc = topojson.feature(topo, topo.objects.countries);
+  fc.features = fc.features.filter(f => f.id !== '010');
+  // Ringe an der Datumsgrenze glätten, sonst entstehen Linien quer über die Karte
+  const unwrap = ring => { for (let i = 1; i < ring.length; i++){ const d = ring[i][0] - ring[i-1][0]; if (d > 180) ring[i][0] -= 360 * Math.round(d / 360); else if (d < -180) ring[i][0] += 360 * Math.round(-d / 360); } };
+  for (const f of fc.features){ const g = f.geometry; if (!g) continue; (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).forEach(poly => poly.forEach(unwrap)); }
+  for (const f of fc.features) f.properties.cid = ALIAS[f.properties.name] || f.id || ('x' + f.properties.name);
+  map.addSource('c', {type:'geojson', data:fc, promoteId:'cid', tolerance:0.3});
+  const dots = {type:'FeatureCollection', features:[...C.values()].filter(c => c.small).map(c => ({type:'Feature', properties:{cid:c.id}, geometry:{type:'Point', coordinates:c.c}}))};
+  map.addSource('d', {type:'geojson', data:dots, promoteId:'cid'});
+  const stateColor = (land, off) => ['case',
+    ['boolean',['feature-state','flash'],false], COL.accent,
+    ['boolean',['feature-state','miss'],false], COL.bad,
+    ['==',['feature-state','g'],1], COL.good,
+    ['==',['feature-state','g'],2], COL.close,
+    ['==',['feature-state','g'],3], COL.bad,
+    ['boolean',['feature-state','on'],false], land, off];
+  map.addLayer({id:'fill', type:'fill', source:'c', paint:{'fill-color': stateColor(COL.land, COL.off)}});
+  map.addLayer({id:'line', type:'line', source:'c', paint:{'line-color': COL.ocean, 'line-width': ['interpolate',['linear'],['zoom'],1,0.5,6,1.4]}});
+  map.addLayer({id:'dots', type:'circle', source:'d', paint:{
+    'circle-radius': ['interpolate',['linear'],['zoom'],1,5,5,7,8,9],
+    'circle-color': stateColor(COL.land, COL.off),
+    'circle-stroke-color': COL.ocean, 'circle-stroke-width': 1.5,
+    'circle-opacity': ['case',['boolean',['feature-state','on'],false],1,0],
+    'circle-stroke-opacity': ['case',['boolean',['feature-state','on'],false],1,0]
+  }});
+  map._stateColor = stateColor;
+  applyView();
+  map.on('click', onMapClick);
 }
-
-function render(region){
-  W = innerWidth; H = innerHeight;
-  svg.attr('viewBox', [0,0,W,H]);
-  projection = d3.geoNaturalEarth1().rotate([region.rot,0]).fitExtent([[8,8],[W-8,H-8]], {type:'Sphere'});
-  path = d3.geoPath(projection);
-  root.selectAll('*').remove();
-  root.append('path').attr('class','sphere').attr('d', path({type:'Sphere'}));
-  root.append('path').attr('class','grat').attr('d', path(d3.geoGraticule10()));
-  root.append('g').selectAll('path').data(features).join('path')
-    .attr('class','c').attr('d', d => path(d.f)).attr('data-id', d => d.id)
-    .on('click', (e,d) => onPick(d.id));
-  // Punkte für sehr kleine Länder und Inselstaaten
-  const dots = [];
-  for (const info of C.values()){
-    if (!info.small) continue;
-    const feat = features.find(x => x.id === info.id);
-    const ll = feat ? bigPolyCentroid(feat.f) : info.ll;
-    const p = projection(ll); if (p) dots.push({id:info.id, x:p[0], y:p[1]});
-  }
-  root.append('g').selectAll('circle').data(dots).join('circle')
-    .attr('class','dot off').attr('data-id', d => d.id).attr('cx', d => d.x).attr('cy', d => d.y)
-    .on('click', (e,d) => { e.stopPropagation(); onPick(d.id); });
-
-  zoom = d3.zoom().scaleExtent([1, 60]).translateExtent([[-W*0.25,-H*0.25],[W*1.25,H*1.25]])
-    .on('zoom', e => { root.attr('transform', e.transform); curK = e.transform.k; sizeDots(); });
-  svg.call(zoom).on('dblclick.zoom', null);
-  sizeDots();
+function applyView(){
+  if (!map || !map.getLayer('fill')) return;
+  const sat = settings.view === 'sat';
+  map.setLayoutProperty('sat', 'visibility', sat ? 'visible' : 'none');
+  map.setPaintProperty('fill', 'fill-color', map._stateColor(sat ? '#ffffff' : COL.land, sat ? '#04121a' : COL.off));
+  map.setPaintProperty('fill', 'fill-opacity', sat ? ['case',
+      ['any',['boolean',['feature-state','flash'],false],['boolean',['feature-state','miss'],false],['>',['coalesce',['feature-state','g'],0],0]], 0.62,
+      ['boolean',['feature-state','on'],false], 0.02, 0.5] : 1);
+  map.setPaintProperty('line', 'line-color', sat ? 'rgba(255,255,255,.75)' : COL.ocean);
+  map.setPaintProperty('dots', 'circle-stroke-color', sat ? '#ffffff' : COL.ocean);
+  $('#credit').hidden = !sat;
+  $('#bViewT').textContent = sat ? 'Karte' : 'Satellit';
 }
-function sizeDots(){ root.selectAll('circle.dot').attr('r', Math.max(2.2, 7 / Math.sqrt(curK)) / Math.sqrt(curK)); }
-
-function fitRegion(region, dur=600){
-  if (!region.box){ svg.transition().duration(dur).call(zoom.transform, d3.zoomIdentity); return; }
-  const [[x0,y0],[x1,y1]] = region.box;
-  const pts = [];
-  for (let i=0;i<=8;i++) for (let j=0;j<=8;j++) { const p = projection([x0+(x1-x0)*i/8, y0+(y1-y0)*j/8]); if (p) pts.push(p); }
-  const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
-  const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
-  const top = $('#hud').offsetHeight || 120, bottom = 80;
-  const k = Math.min(W/(bx1-bx0), (H-top-bottom)/(by1-by0)) * 0.95;
-  const tx = W/2 - k*(bx0+bx1)/2, ty = top + (H-top-bottom)/2 - k*(by0+by1)/2;
-  svg.transition().duration(dur).call(zoom.transform, d3.zoomIdentity.translate(tx,ty).scale(k));
+function setState(id, st){
+  const c = C.get(id);
+  if (!c) return;
+  if (c.inMap) map.setFeatureState({source:'c', id}, st);
+  if (c.small) map.setFeatureState({source:'d', id}, st);
+}
+function resetStates(activeIds){
+  map.removeFeatureState({source:'c'}); map.removeFeatureState({source:'d'});
+  for (const id of activeIds) setState(id, {on:true});
+}
+function hudPad(){ return {top: ($('#hud').offsetHeight || 0) + 16, bottom: 84, left: 16, right: 16}; }
+function fitRegion(id, dur=500){
+  map.fitBounds(regionById(id).b, {padding: game ? hudPad() : {top:24,bottom:24,left:16,right:16}, duration: dur});
 }
 function zoomTo(id){
-  const feat = features.find(x => x.id === id);
-  const t = d3.zoomTransform(svg.node());
-  let c, k;
-  if (feat){
-    const [[a,b],[c2,d]] = path.bounds(feat.f);
-    const sw = (c2-a)*t.k, sh = (d-b)*t.k;
-    c = projection(bigPolyCentroid(feat.f));
-    const sc = c && t.apply(c);
-    // schon gut sichtbar? Dann Karte nicht bewegen
-    if (sc && sc[0] > 40 && sc[0] < W-40 && sc[1] > 140 && sc[1] < H-100 && Math.max(sw,sh) > 18) return;
-    k = Math.min(8, Math.max(t.k, 0.3 * Math.min(W/Math.max(c2-a,1), H/Math.max(d-b,1))));
-  } else { c = projection(C.get(id).ll); k = Math.max(t.k, 5); }
-  if (!c) return;
-  svg.transition().duration(700).call(zoom.transform, d3.zoomIdentity.translate(W/2 - k*c[0], H/2 + 40 - k*c[1]).scale(k));
+  const c = C.get(id), [w,s,e,n] = c.bb;
+  const b = map.getBounds(), z = map.getZoom();
+  const p1 = map.project([w,n]), p2 = map.project([e,s]);
+  const size = Math.max(Math.abs(p2.x - p1.x), Math.abs(p2.y - p1.y));
+  const sc = map.project(c.c), H = innerHeight, W = innerWidth;
+  if (sc.x > 30 && sc.x < W - 30 && sc.y > hudPad().top && sc.y < H - 90 && size > 16) return;
+  map.fitBounds([[w,s],[e,n]], {padding: hudPad(), maxZoom: Math.max(z, 5), duration: 600});
+}
+
+// Blinken
+const pulses = new Map();
+function pulse(id, ms){
+  stopPulse(id);
+  let on = false;
+  const t = setInterval(() => { on = !on; setState(id, {flash:on}); }, 380);
+  setState(id, {flash:true}); on = true;
+  pulses.set(id, t);
+  if (ms) setTimeout(() => stopPulse(id), ms);
+}
+function stopPulse(id){ if (pulses.has(id)){ clearInterval(pulses.get(id)); pulses.delete(id); } setState(id, {flash:false}); }
+function stopAllPulses(){ for (const id of [...pulses.keys()]) stopPulse(id); }
+
+function onMapClick(e){
+  if (!game || game.locked) return;
+  const p = e.point;
+  let id = null;
+  const near = map.queryRenderedFeatures([[p.x-16,p.y-16],[p.x+16,p.y+16]], {layers:['dots']})
+    .filter(f => game.activeSet.has(f.properties.cid));
+  if (near.length){
+    let best = Infinity;
+    for (const f of near){ const q = map.project(f.geometry.coordinates); const d = Math.hypot(q.x-p.x, q.y-p.y); if (d < best){ best = d; id = f.properties.cid; } }
+  }
+  if (!id){
+    const hit = map.queryRenderedFeatures(p, {layers:['fill']});
+    if (hit.length) id = hit[0].properties.cid;
+  }
+  if (id && game.activeSet.has(id)) onPick(id);
 }
 
 // ---------- Spiel ----------
-let game = null, timer = null;
-const els = id => root.selectAll(`[data-id="${CSS.escape(id)}"]`);
-
+let game = null, ticker = null;
 function poolFor(region){
-  return [...C.values()].filter(c => (region === 'world' || c.reg === region) && (features.some(f => f.id === c.id) || c.small));
+  return [...C.values()].filter(c => (region === 'world' || c.reg === region) && (c.inMap || c.small)).map(c => c.id);
 }
 function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j = Math.random()*(i+1)|0; [a[i],a[j]] = [a[j],a[i]]; } return a; }
+const elapsed = () => game.elapsed + (game.t0 ? (Date.now() - game.t0) / 1000 : 0);
+const isComp = () => game.play === 'comp';
+const hasTime = () => isComp() && game.rule !== 'lives';
+const hasLives = () => isComp() && game.rule !== 'time';
 
-function startGame(list, label){
-  const region = REGIONS.find(r => r.id === settings.region);
-  render(region);
-  const active = new Set(poolFor(settings.region).map(c => c.id));
-  root.selectAll('path.c').classed('on', d => active.has(d.id));
-  root.selectAll('circle.dot').classed('off', d => !active.has(d.id));
-  game = {queue: shuffle(list.map(c => c.id)), idx: 0, tries: 0, results: {}, start: Date.now(), active, label, done:false};
+function newGame(ids, opts = {}){
+  stopAllPulses();
+  const play = opts.label ? 'learn' : settings.play;
+  game = {
+    mode: settings.mode, region: settings.region, play, rule: settings.rule, dur: +settings.dur,
+    queue: shuffle([...ids]), idx: 0, tries: 0, results: {}, elapsed: 0, lives: 3, score: 0, streak: 0, bestStreak: 0,
+    label: opts.label || '', conf0: confidence(settings.mode, settings.region)
+  };
+  begin();
+}
+function begin(){
+  game.activeSet = new Set(poolFor(game.region));
+  game.locked = false; game.t0 = Date.now();
   $('#menu').hidden = true; $('#result').hidden = true;
   $('#hud').style.display = 'flex'; $('#tools').style.display = 'flex';
-  requestAnimationFrame(() => fitRegion(region, 0));
-  clearInterval(timer); timer = setInterval(tick, 1000); tick();
+  resetStates(game.activeSet);
+  for (const id in game.results) setState(id, {g: game.results[id]});
+  $('#bSkip').hidden = isComp();
+  fitRegion(game.region, 0);
+  clearInterval(ticker); ticker = setInterval(tick, 250);
+  saveRun();
   ask();
 }
-function tick(){ if (!game) return; const s = Math.floor((Date.now()-game.start)/1000); $('#pTime').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
-
+function tick(){
+  if (!game) return;
+  const t = $('#pTime');
+  if (hasTime()){
+    const left = Math.max(0, game.dur - elapsed());
+    t.textContent = fmt(Math.ceil(left));
+    t.classList.toggle('low', left <= 10);
+    if (left <= 0) endGame('time');
+  } else { t.textContent = fmt(elapsed()); t.classList.remove('low'); }
+}
 function ask(){
   const id = game.queue[game.idx], c = C.get(id);
   game.tries = 0; game.locked = false;
-  $('#pAsk').textContent = settings.mode === 'capital' ? 'In welchem Land liegt' : 'Wo liegt';
-  $('#pName').textContent = settings.mode === 'capital' ? c.cap : c.name;
-  $('#pCount').textContent = `${game.idx+1} / ${game.queue.length}`;
-  $('#pTries').textContent = '3 Versuche';
+  $('#pAsk').textContent = game.mode === 'capital' ? 'In welchem Land liegt' : 'Wo liegt';
+  $('#pName').textContent = game.mode === 'capital' ? c.cap : c.name;
+  const pr = $('#prompt'); pr.classList.remove('pop'); void pr.offsetWidth; pr.classList.add('pop');
   $('#pBar').style.width = (game.idx / game.queue.length * 100) + '%';
-  $('#bNext').hidden = true; $('#bSkip').hidden = false;
+  $('#bNext').hidden = true; if (!isComp()) $('#bSkip').hidden = false;
+  renderMeta();
+}
+function renderMeta(){
+  $('#pLeft').innerHTML = isComp() ? `<b>${game.score}</b> Punkte` : `${game.idx + 1} / ${game.queue.length}`;
+  if (hasLives()) $('#pMid').innerHTML = `<span class="hearts" aria-label="${game.lives} Leben">${[0,1,2].map(i => HEART(i < game.lives)).join('')}</span>`;
+  else if (isComp()) $('#pMid').textContent = game.streak > 1 ? `Serie ${game.streak}` : `${game.idx + 1} / ${game.queue.length}`;
+  else { const l = 3 - game.tries; $('#pMid').textContent = game.locked ? 'Aufgelöst' : `${l} ${l === 1 ? 'Versuch' : 'Versuche'}`; }
 }
 
 function onPick(id){
-  if (!game || game.locked || !game.active.has(id)) return;
-  const want = game.queue[game.idx];
-  if (game.results[id] && id !== want) { toast(`${C.get(id).name} – schon erledigt`, 'bad'); return; }
+  const want = game.queue[game.idx], c = C.get(want);
   if (id === want){
     const grade = game.tries === 0 ? 1 : 2;
-    finishItem(grade);
-    const c = C.get(want);
-    toast(settings.mode === 'capital' ? `Richtig: ${c.cap} liegt in ${c.name}` : `Richtig: ${c.name}`, 'good');
-    setTimeout(next, 650);
-  } else {
-    game.tries++;
-    const e = els(id); e.classed('miss', true); setTimeout(() => e.classed('miss', false), 700);
-    toast(`Das ist ${C.get(id)?.name || 'kein Land aus dieser Runde'}`, 'bad');
-    const left = 3 - game.tries;
-    $('#pTries').textContent = left > 0 ? `${left} ${left === 1 ? 'Versuch' : 'Versuche'}` : 'Aufgelöst';
-    if (left <= 0) reveal();
+    mark(want, grade);
+    if (isComp()){ game.score++; game.streak++; game.bestStreak = Math.max(game.bestStreak, game.streak); }
+    toast(game.mode === 'capital' ? `Richtig: ${c.cap} liegt in ${c.name}` : `Richtig: ${c.name}`, 'good');
+    return advance();
   }
+  // falsch
+  setState(id, {miss:true}); setTimeout(() => setState(id, {miss:false}), 600);
+  const picked = C.get(id).name;
+  if (isComp()){
+    game.streak = 0;
+    mark(want, 3);
+    pulse(want, 1800);
+    toast(`Das war ${picked}. ${game.mode === 'capital' ? c.cap + ' liegt in ' + c.name : c.name} blinkt jetzt.`, 'bad', 1800);
+    if (hasLives()){
+      game.lives--;
+      if (game.lives <= 0){ renderMeta(); game.locked = true; saveRun(); setTimeout(() => endGame('lives'), 900); return; }
+    }
+    return advance();
+  }
+  game.tries++;
+  toast(`Das ist ${picked}`, 'bad');
+  if (game.tries >= 3) reveal(); else { renderMeta(); saveRun(); }
 }
-function finishItem(grade){
-  const want = game.queue[game.idx];
-  game.results[want] = grade; game.locked = true;
-  els(want).classed('target', false).classed('g'+grade, true);
+function mark(id, grade){
+  game.results[id] = grade;
+  setState(id, {g: grade});
+  updateMastery(game.mode, id, grade);
 }
 function reveal(){
-  const want = game.queue[game.idx];
-  finishItem(3);
-  els(want).classed('g3', false).classed('target', true);
+  const want = game.queue[game.idx], c = C.get(want);
+  mark(want, 3);
+  game.locked = true;
+  pulse(want);
   zoomTo(want);
-  const c = C.get(want);
-  toast(settings.mode === 'capital' ? `${c.cap} liegt in ${c.name}` : `Hier liegt ${c.name}`, 'bad', 2600);
+  toast(game.mode === 'capital' ? `${c.cap} liegt in ${c.name}` : `Hier liegt ${c.name}`, 'bad', 2400);
   $('#bNext').hidden = false; $('#bSkip').hidden = true;
+  renderMeta(); saveRun();
 }
-function next(){
-  if (!game) return;
-  const prev = game.queue[game.idx];
-  els(prev).classed('target', false).classed('g' + game.results[prev], true);
+function advance(){
+  stopPulse(game.queue[game.idx]);
+  setState(game.queue[game.idx], {g: game.results[game.queue[game.idx]]});
   game.idx++;
-  if (game.idx >= game.queue.length) return endGame();
+  if (game.idx >= game.queue.length){ saveRun(); return endGame('done'); }
+  saveRun();
   ask();
 }
 
-function endGame(){
-  clearInterval(timer);
-  const secs = Math.floor((Date.now()-game.start)/1000);
-  const ids = game.queue, n = ids.length;
-  const g = k => ids.filter(i => game.results[i] === k).length;
-  const first = g(1), pct = Math.round(first / n * 100);
-  $('#pBar').style.width = '100%';
-  const key = settings.mode + '_' + settings.region;
-  if (!game.label){
-    const best = store.get('best') || {};
-    if (!best[key] || pct > best[key].pct || (pct === best[key].pct && secs < best[key].secs)) best[key] = {pct, secs};
-    store.set('best', best);
+function saveRun(){
+  if (!game) return;
+  const {activeSet, t0, locked, ...rest} = game;
+  store.set('run', Object.assign(rest, {elapsed: elapsed(), when: Date.now()}));
+}
+function pauseRun(){
+  if (!game) return;
+  if (game.locked && !isComp()) advanceSilently();
+  saveRun();
+  clearInterval(ticker); stopAllPulses(); game = null;
+}
+function advanceSilently(){ game.idx++; game.locked = false; }
+
+function endGame(reason){
+  if (!game) return;
+  clearInterval(ticker); stopAllPulses();
+  const secs = elapsed();
+  store.del('run');
+  const g = k => Object.values(game.results).filter(v => v === k).length;
+  const answered = Object.keys(game.results).length;
+  const key = [game.mode, game.region, game.play, game.play === 'comp' ? game.rule + (game.rule !== 'lives' ? game.dur : '') : ''].join('_');
+  const best = store.get('best') || {};
+  let record = false;
+  const reg = regionById(game.region).name;
+  $('#rTitle').textContent = `${MODES[game.mode]} · ${reg} · ${isComp() ? 'Wettkampf ' + RULES[game.rule] : (game.label || 'Lernen')}`;
+  if (isComp()){
+    if (!best[key] || game.score > best[key].score){ record = !!best[key] || game.score > 0; best[key] = {score: game.score}; }
+    $('#rBig').textContent = game.score;
+    $('#rSub').textContent = {time:'Punkte – Zeit abgelaufen', lives:'Punkte – keine Leben mehr', done:'Punkte – alle geschafft!'}[reason];
+    const acc = answered ? Math.round(g(1) / answered * 100) : 0;
+    $('#rStats').innerHTML = `<span>Trefferquote <b>${acc} %</b></span><span>Beste Serie <b>${game.bestStreak}</b></span><span>Zeit <b>${fmt(secs)}</b></span><span>Rekord <b>${best[key].score}</b></span>`;
+  } else {
+    const n = answered || 1, pct = Math.round(g(1) / n * 100);
+    if (!game.label && (!best[key] || pct > best[key].pct || (pct === best[key].pct && secs < best[key].secs))){ record = !!best[key]; best[key] = {pct, secs}; }
+    $('#rBig').textContent = pct + ' %';
+    $('#rSub').textContent = 'beim ersten Versuch';
+    $('#rStats').innerHTML = `<span><i style="background:var(--good)"></i><b>${g(1)}</b> sofort</span><span><i style="background:var(--close)"></i><b>${g(2)}</b> im 2./3. Versuch</span><span><i style="background:var(--bad)"></i><b>${g(3)}</b> nicht gewusst</span><span>Zeit <b>${fmt(secs)}</b></span>`;
   }
-  const misses = ids.filter(i => game.results[i] !== 1);
-  game.misses = misses.map(i => C.get(i));
-  $('#rTitle').textContent = `${settings.mode === 'capital' ? 'Hauptstädte' : 'Länder'} · ${REGIONS.find(r => r.id === settings.region).name}${game.label ? ' · ' + game.label : ''}`;
-  $('#rPct').textContent = pct + ' %';
-  $('#rSub').textContent = 'beim ersten Versuch';
-  $('#rStats').innerHTML = `<span><i style="background:var(--good)"></i><b>${first}</b> sofort</span><span><i style="background:var(--close)"></i><b>${g(2)}</b> im 2./3. Versuch</span><span><i style="background:var(--bad)"></i><b>${g(3)}</b> nicht gewusst</span><span>Zeit <b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b></span>`;
+  store.set('best', best);
+  $('#rRecord').hidden = !record;
+  const conf1 = confidence(game.mode, game.region), diff = conf1 - game.conf0;
+  $('#rConfLbl').textContent = `Sicherheit ${MODES[game.mode]} · ${reg}`;
+  $('#rConfVal').textContent = `${conf1} %${diff ? ` (${diff > 0 ? '+' : ''}${diff})` : ''}`;
+  $('#rConfBar').style.width = game.conf0 + '%';
+  requestAnimationFrame(() => requestAnimationFrame(() => $('#rConfBar').style.width = conf1 + '%'));
+
+  const misses = Object.keys(game.results).filter(i => game.results[i] !== 1);
+  game.missIds = misses;
   const ul = $('#rMiss'); ul.innerHTML = '';
   $('#rMissLbl').textContent = misses.length ? `Noch üben (${misses.length})` : 'Alles beim ersten Versuch richtig';
-  for (const c of game.misses){
-    const li = document.createElement('li');
-    li.innerHTML = settings.mode === 'capital' ? `<b></b><span></span>` : `<b></b><span></span>`;
-    li.querySelector('b').textContent = settings.mode === 'capital' ? c.cap : c.name;
-    li.querySelector('span').textContent = settings.mode === 'capital' ? c.name : (game.results[c.id] === 2 ? '2./3. Versuch' : 'nicht gewusst');
-    ul.appendChild(li);
+  for (const id of misses){
+    const c = C.get(id), li = document.createElement('li');
+    li.append(Object.assign(document.createElement('b'), {textContent: game.mode === 'capital' ? c.cap : c.name}));
+    li.append(Object.assign(document.createElement('span'), {textContent: game.mode === 'capital' ? c.name : (game.results[id] === 2 ? '2./3. Versuch' : 'nicht gewusst')}));
+    ul.append(li);
   }
   $('#bRetryMiss').hidden = !misses.length;
   $('#hud').style.display = 'none'; $('#tools').style.display = 'none';
   $('#result').hidden = false;
+  game.locked = true; game.ended = true;
 }
 
 let toastT;
-function toast(msg, kind, ms=1400){
-  const t = $('#toast'); t.textContent = msg; t.className = 'show ' + (kind||'');
+function toast(msg, kind, ms=1300){
+  const t = $('#toast'); t.textContent = msg; t.className = 'show ' + (kind || '');
   clearTimeout(toastT); toastT = setTimeout(() => t.className = '', ms);
 }
 
 // ---------- Menü ----------
-function buildMenu(){
+function buildRegions(){
   const box = $('#regions'); box.innerHTML = '';
   for (const r of REGIONS){
+    const conf = confidence(settings.mode, r.id);
     const b = document.createElement('button');
-    b.className = 'opt'; b.dataset.region = r.id;
-    b.innerHTML = `${r.name} <em>${poolFor(r.id).length}</em>`;
-    box.appendChild(b);
+    b.className = 'opt reg'; b.dataset.region = r.id;
+    b.setAttribute('aria-pressed', r.id === settings.region);
+    b.innerHTML = `<span style="margin:0;color:inherit;font-weight:700;font-size:15px"></span><em>${conf} %</em><small>${poolFor(r.id).length} ${settings.mode === 'capital' ? 'Hauptstädte' : 'Länder'}</small><div class="mini"><i style="width:${conf}%"></i></div>`;
+    b.firstChild.textContent = r.name;
+    box.append(b);
   }
-  syncMenu();
 }
 function syncMenu(){
-  document.querySelectorAll('#modes .opt').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === settings.mode));
-  document.querySelectorAll('#regions .opt').forEach(b => b.setAttribute('aria-pressed', b.dataset.region === settings.region));
-  const best = (store.get('best') || {})[settings.mode + '_' + settings.region];
-  $('#best').textContent = best ? `Bestwert hier: ${best.pct} % in ${Math.floor(best.secs/60)}:${String(best.secs%60).padStart(2,'0')}` : '';
+  document.querySelectorAll('[data-key]').forEach(g => g.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', String(settings[g.dataset.key]) === b.dataset.val)));
+  $('#compOpts').hidden = settings.play !== 'comp';
+  $('#durOpts').hidden = settings.rule === 'lives';
+  buildRegions();
+  const key = [settings.mode, settings.region, settings.play, settings.play === 'comp' ? settings.rule + (settings.rule !== 'lives' ? settings.dur : '') : ''].join('_');
+  const best = (store.get('best') || {})[key];
+  $('#best').textContent = !best ? '' : settings.play === 'comp' ? `Rekord hier: ${best.score} Punkte` : `Bestwert hier: ${best.pct} % in ${fmt(best.secs)}`;
+  const run = store.get('run');
+  $('#resume').hidden = !run;
+  if (run){
+    const what = run.play === 'comp' ? `Wettkampf ${RULES[run.rule]} · ${run.score} Punkte` : (run.label || 'Lernen');
+    $('#resumeInfo').textContent = `${MODES[run.mode]} · ${regionById(run.region).name} · ${what} · ${Math.min(run.idx + 1, run.queue.length)} von ${run.queue.length}`;
+  }
+  if (ready){ resetStates(poolFor(settings.region)); fitRegion(settings.region, 400); }
 }
 function showMenu(){
-  clearInterval(timer); game = null;
   $('#hud').style.display = 'none'; $('#tools').style.display = 'none'; $('#result').hidden = true;
-  render(REGIONS[0]);
-  root.selectAll('path.c').classed('on', false);
-  syncMenu(); $('#menu').hidden = false;
+  $('#menu').hidden = false;
+  syncMenu();
 }
-$('#modes').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; settings.mode = b.dataset.mode; store.set('settings', settings); syncMenu(); });
+document.querySelectorAll('[data-key]').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if (!b) return;
+  const k = g.dataset.key; settings[k] = k === 'dur' ? +b.dataset.val : b.dataset.val;
+  store.set('settings', settings);
+  if (k === 'view') applyView();
+  syncMenu();
+}));
 $('#regions').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; settings.region = b.dataset.region; store.set('settings', settings); syncMenu(); });
-$('#bStart').onclick = () => startGame(poolFor(settings.region));
-$('#bAgain').onclick = () => startGame(poolFor(settings.region));
-$('#bRetryMiss').onclick = () => startGame(game.misses, 'Fehler-Runde');
-$('#bMenu').onclick = showMenu;
-$('#bQuit').onclick = showMenu;
-$('#bFit').onclick = () => fitRegion(REGIONS.find(r => r.id === settings.region));
-$('#bSkip').onclick = () => { if (game && !game.locked) { game.tries = 3; $('#pTries').textContent = 'Aufgelöst'; reveal(); } };
-$('#bNext').onclick = next;
+$('#bStart').onclick = () => { store.del('run'); newGame(poolFor(settings.region)); };
+$('#bResume').onclick = () => {
+  const run = store.get('run'); if (!run) return;
+  game = run; settings.mode = run.mode; settings.region = run.region; store.set('settings', settings);
+  if (game.idx >= game.queue.length) return showMenu();
+  begin();
+};
+$('#bDiscard').onclick = () => { store.del('run'); syncMenu(); };
+$('#bAgain').onclick = () => newGame(poolFor(settings.region));
+$('#bRetryMiss').onclick = () => newGame(game.missIds, {label:'Fehler-Runde'});
+$('#bMenu').onclick = () => { game = null; showMenu(); };
+$('#bQuit').onclick = () => { pauseRun(); showMenu(); };
+$('#bFit').onclick = () => game && fitRegion(game.region);
+$('#bView').onclick = () => { settings.view = settings.view === 'sat' ? 'map' : 'sat'; store.set('settings', settings); applyView(); };
+$('#bSkip').onclick = () => { if (game && !game.locked && !isComp()) reveal(); };
+$('#bNext').onclick = () => { if (game && !game.ended) advance(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && game && !game.ended) saveRun(); });
+addEventListener('pagehide', () => { if (game && !game.ended) saveRun(); });
 
-let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => {
-  if (!game) { render(REGIONS[0]); return; }
-  const done = game.results, active = game.active, cur = game.queue[game.idx];
-  render(REGIONS.find(r => r.id === settings.region));
-  root.selectAll('path.c').classed('on', d => active.has(d.id));
-  root.selectAll('circle.dot').classed('off', d => !active.has(d.id));
-  for (const id in done) els(id).classed('g' + done[id], !(id === cur && done[id] === 3)).classed('target', id === cur && done[id] === 3);
-  fitRegion(REGIONS.find(r => r.id === settings.region), 0);
-}, 200); });
-
-loadMap().then(() => { $('#loading').remove(); buildMenu(); showMenu(); })
-  .catch(() => { $('#loading').textContent = 'Die Karte konnte nicht geladen werden. Prüfe deine Internetverbindung und lade die Seite neu.'; });
+initMap()
+  .then(loadCountries)
+  .then(() => { ready = true; $('#loading').remove(); showMenu(); })
+  .catch(err => { console.error(err); $('#loading').textContent = 'Die Karte konnte nicht geladen werden. Prüfe deine Internetverbindung und lade die Seite neu.'; });
 </script>
 </body>
 </html>
