@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wo liegt?">
+<meta name="theme-color" content="#0b1d26">
+<title>Wo liegt? – Geografie-Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ocean:#0b1d26; --ocean-2:#102833; --land-off:#1a313c; --land:#d9ceb5; --land-hover:#efe5cd;
+  --border:#0b1d26; --ink:#f3ecdc; --ink-2:#a9bcc4; --panel:#13303c; --line:#24485a;
+  --good:#3fae7a; --close:#e3b341; --bad:#e0574f; --accent:#e3b341;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--ocean);color:var(--ink);font-family:Manrope,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+::selection{background:var(--accent);color:var(--ocean)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,.big{font-family:"Bricolage Grotesque",Manrope,sans-serif}
+
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.c{fill:var(--land-off);stroke:var(--border);stroke-width:.6;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .25s}
+.c.on{fill:var(--land);cursor:pointer}
+@media (hover:hover){.c.on:hover{fill:var(--land-hover)}}
+.c.g1{fill:var(--good)} .c.g2{fill:var(--close)} .c.g3{fill:var(--bad)}
+.c.miss{fill:var(--bad);transition:none}
+.c.target{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{fill:var(--bad)}50%{fill:var(--accent)}}
+.dot{fill:var(--land);stroke:var(--border);stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer;fill-opacity:.9}
+.dot.off{display:none}
+.dot.g1{fill:var(--good)}.dot.g2{fill:var(--close)}.dot.g3{fill:var(--bad)}.dot.miss{fill:var(--bad)}
+.dot.target{animation:pulse 1s ease-in-out infinite}
+.grat{fill:none;stroke:#163542;stroke-width:.5;vector-effect:non-scaling-stroke}
+.sphere{fill:var(--ocean-2)}
+
+/* Spiel-Leiste */
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 12px) 16px 0;display:none;justify-content:center;pointer-events:none}
+.prompt{pointer-events:auto;background:rgba(14,36,46,.92);border:1px solid var(--line);border-radius:18px;padding:10px 20px 12px;text-align:center;min-width:min(420px,100%);max-width:100%;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.prompt small{display:block;font-size:13px;color:var(--ink-2);letter-spacing:.02em}
+.prompt .big{font-size:clamp(24px,4.4vw,36px);font-weight:800;line-height:1.1;overflow-wrap:anywhere;hyphens:auto}
+.prompt .meta{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.bar{height:3px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translate(-50%,10px);opacity:0;background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;transition:.2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.good{border-color:var(--good)} #toast.bad{border-color:var(--bad)}
+#tools{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:none;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+#tools>div{display:flex;gap:8px}
+.tb{pointer-events:auto;height:48px;min-width:48px;padding:0 16px;border-radius:14px;background:rgba(19,48,60,.94);border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.tb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb.primary{background:var(--accent);color:#1c1405;border-color:var(--accent)}
+.tb[hidden]{display:none}
+
+/* Menü & Ergebnis */
+.sheet{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(180deg,rgba(11,29,38,.55),rgba(11,29,38,.88));overflow:auto}
+.sheet[hidden]{display:none}
+.card{width:100%;max-width:560px;background:rgba(16,40,51,.96);border:1px solid var(--line);border-radius:24px;padding:28px 24px;box-shadow:0 20px 60px rgba(0,0,0,.45);margin:auto}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.brand svg{width:40px;height:40px;flex:none}
+h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.lead{margin:6px 0 22px;color:var(--ink-2);line-height:1.5}
+.lbl{font-size:13px;font-weight:700;color:var(--ink-2);margin:18px 0 8px;letter-spacing:.03em}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1px solid var(--line);background:var(--ocean);border-radius:14px;padding:12px 14px;text-align:left;font-weight:700;min-height:48px;transition:border-color .15s,background .15s}
+.opt span{display:block;font-weight:400;font-size:13px;color:var(--ink-2);margin-top:2px}
+.chips .opt{padding:10px 14px;display:flex;align-items:center;gap:8px}
+.chips .opt em{font-style:normal;font-weight:600;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:#2a2a1c}
+.opt[aria-pressed="true"] em{color:var(--accent)}
+.start{margin-top:24px;width:100%;height:56px;border-radius:16px;background:var(--accent);color:#1c1405;font-weight:800;font-size:18px}
+.start:active{transform:translateY(1px)}
+.best{margin-top:12px;text-align:center;font-size:13px;color:var(--ink-2);min-height:1em}
+.score{display:flex;align-items:baseline;gap:10px;margin:4px 0 6px}
+.score .big{font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--ink-2);font-size:14px;font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink)}
+.stats i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.miss-list{list-style:none;padding:0;margin:8px 0 0;max-height:34vh;overflow:auto;border-top:1px solid var(--line)}
+.miss-list li{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.miss-list li span{color:var(--ink-2);text-align:right}
+.row{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.row .start{margin-top:0;flex:1;min-width:180px}
+.ghost{flex:1;min-width:140px;height:56px;border-radius:16px;border:1px solid var(--line);font-weight:700}
+.empty{color:var(--ink-2);padding:12px 0 0}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
+@media (max-width:480px){h1{font-size:32px}.card{padding:22px 18px}.tb .t{display:none}.tb{padding:0 14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg id="map" aria-label="Weltkarte"></svg>
+<div id="loading">Karte wird geladen …</div>
+
+<div id="hud"><div class="prompt" role="status" aria-live="polite">
+  <small id="pAsk">Wo liegt</small>
+  <div class="big" id="pName"></div>
+  <div class="meta"><span id="pCount"></span><span id="pTries"></span><span id="pTime">0:00</span></div>
+  <div class="bar"><i id="pBar"></i></div>
+</div></div>
+<div id="toast"></div>
+<div id="tools">
+  <div>
+    <button class="tb" id="bQuit" aria-label="Beenden"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Menü</span></button>
+    <button class="tb" id="bFit" aria-label="Ansicht zurücksetzen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div>
+    <button class="tb" id="bSkip"><svg viewBox="0 0 24 24"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"/></svg><span class="t">Überspringen</span></button>
+    <button class="tb primary" id="bNext" hidden><span>Weiter</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+</div>
+
+<section class="sheet" id="menu" hidden><div class="card">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#13303c" stroke="#e3b341" stroke-width="2"/><path d="M20 9c-4.4 0-8 3.4-8 7.8C12 23 20 31 20 31s8-8 8-14.2C28 12.4 24.4 9 20 9z" fill="#e3b341"/><circle cx="20" cy="17" r="3" fill="#13303c"/></svg>
+    <h1>Wo liegt?</h1>
+  </div>
+  <p class="lead">Ein Name erscheint, du tippst die richtige Stelle auf der Karte an. Mit zwei Fingern zoomen und verschieben.</p>
+  <div class="lbl">Kategorie</div>
+  <div class="seg" id="modes">
+    <button class="opt" data-mode="country" aria-pressed="true">Länder<span>Wo liegt Peru?</span></button>
+    <button class="opt" data-mode="capital" aria-pressed="false">Hauptstädte<span>Tippe das Land zur Stadt</span></button>
+  </div>
+  <div class="lbl">Region</div>
+  <div class="chips" id="regions"></div>
+  <button class="start" id="bStart">Los geht’s</button>
+  <div class="best" id="best"></div>
+</div></section>
+
+<section class="sheet" id="result" hidden><div class="card">
+  <div class="lbl" id="rTitle" style="margin-top:0"></div>
+  <div class="score"><span class="big" id="rPct"></span><span id="rSub" style="color:var(--ink-2)"></span></div>
+  <div class="stats" id="rStats"></div>
+  <div class="lbl" id="rMissLbl">Noch üben</div>
+  <ul class="miss-list" id="rMiss"></ul>
+  <div class="row">
+    <button class="start" id="bRetryMiss">Fehler üben</button>
+    <button class="ghost" id="bAgain">Nochmal</button>
+    <button class="ghost" id="bMenu">Menü</button>
+  </div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+// [id, Name, Hauptstadt, Region, klein, lat, lon]
+const DATA = [["004","Afghanistan","Kabul","as",0,33,65],["024","Angola","Luanda","af",0,-12.5,18.5],["008","Albanien","Tirana","eu",0,41,20],["020","Andorra","Andorra la Vella","eu",1,42.5,1.5],["784","Vereinigte Arabische Emirate","Abu Dhabi","as",0,24,54],["032","Argentinien","Buenos Aires","sa",0,-34,-64],["051","Armenien","Eriwan","as",0,40,45],["028","Antigua und Barbuda","Saint John’s","na",1,17.1,-61.8],["036","Australien","Canberra","oc",0,-27,133],["040","Österreich","Wien","eu",0,47.3,13.3],["031","Aserbaidschan","Baku","as",0,40.5,47.5],["108","Burundi","Gitega","af",0,-3.5,30],["056","Belgien","Brüssel","eu",0,50.8,4],["204","Benin","Porto-Novo","af",0,9.5,2.3],["854","Burkina Faso","Ouagadougou","af",0,13,-2],["050","Bangladesch","Dhaka","as",0,24,90],["100","Bulgarien","Sofia","eu",0,43,25],["048","Bahrain","Manama","as",1,26,50.6],["044","Bahamas","Nassau","na",0,24.3,-76],["070","Bosnien und Herzegowina","Sarajevo","eu",0,44,18],["112","Belarus","Minsk","eu",0,53,28],["084","Belize","Belmopan","na",0,17.3,-88.7],["068","Bolivien","Sucre","sa",0,-17,-65],["076","Brasilien","Brasília","sa",0,-10,-55],["052","Barbados","Bridgetown","na",1,13.2,-59.5],["096","Brunei","Bandar Seri Begawan","as",0,4.5,114.7],["064","Bhutan","Thimphu","as",0,27.5,90.5],["072","Botswana","Gaborone","af",0,-22,24],["140","Zentralafrikanische Republik","Bangui","af",0,7,21],["124","Kanada","Ottawa","na",0,60,-95],["756","Schweiz","Bern","eu",0,47,8],["152","Chile","Santiago","sa",0,-30,-71],["156","China","Peking","as",0,35,105],["384","Elfenbeinküste","Yamoussoukro","af",0,8,-5],["120","Kamerun","Jaunde","af",0,6,12],["180","Demokratische Republik Kongo","Kinshasa","af",0,0,25],["178","Republik Kongo","Brazzaville","af",0,-1,15],["170","Kolumbien","Bogotá","sa",0,4,-72],["174","Komoren","Moroni","af",1,-12.2,44.3],["132","Kap Verde","Praia","af",1,16,-24],["188","Costa Rica","San José","na",0,10,-84],["192","Kuba","Havanna","na",0,21.5,-80],["196","Zypern","Nikosia","eu",0,35,33],["203","Tschechien","Prag","eu",0,49.8,15.5],["276","Deutschland","Berlin","eu",0,51,9],["262","Dschibuti","Dschibuti","af",0,11.5,43],["212","Dominica","Roseau","na",1,15.4,-61.3],["208","Dänemark","Kopenhagen","eu",0,56,10],["214","Dominikanische Republik","Santo Domingo","na",0,19,-70.7],["012","Algerien","Algier","af",0,28,3],["218","Ecuador","Quito","sa",0,-2,-77.5],["818","Ägypten","Kairo","af",0,27,30],["232","Eritrea","Asmara","af",0,15,39],["724","Spanien","Madrid","eu",0,40,-4],["233","Estland","Tallinn","eu",0,59,26],["231","Äthiopien","Addis Abeba","af",0,8,38],["246","Finnland","Helsinki","eu",0,64,26],["242","Fidschi","Suva","oc",0,-18,175],["250","Frankreich","Paris","eu",0,46,2],["583","Mikronesien","Palikir","oc",1,6.9,158.3],["266","Gabun","Libreville","af",0,-1,11.8],["826","Vereinigtes Königreich","London","eu",0,54,-2],["268","Georgien","Tiflis","as",0,42,43.5],["288","Ghana","Accra","af",0,8,-2],["324","Guinea","Conakry","af",0,11,-10],["270","Gambia","Banjul","af",0,13.5,-16.6],["624","Guinea-Bissau","Bissau","af",0,12,-15],["226","Äquatorialguinea","Malabo","af",0,2,10],["300","Griechenland","Athen","eu",0,39,22],["308","Grenada","St. George’s","na",1,12.1,-61.7],["320","Guatemala","Guatemala-Stadt","na",0,15.5,-90.2],["328","Guyana","Georgetown","sa",0,5,-59],["340","Honduras","Tegucigalpa","na",0,15,-86.5],["191","Kroatien","Zagreb","eu",0,45.2,15.5],["332","Haiti","Port-au-Prince","na",0,19,-72.4],["348","Ungarn","Budapest","eu",0,47,20],["360","Indonesien","Jakarta","as",0,-5,120],["356","Indien","New Delhi","as",0,20,77],["372","Irland","Dublin","eu",0,53,-8],["364","Iran","Teheran","as",0,32,53],["368","Irak","Bagdad","as",0,33,44],["352","Island","Reykjavík","eu",0,65,-18],["376","Israel","Jerusalem","as",0,31.5,35.1],["380","Italien","Rom","eu",0,42.8,12.8],["388","Jamaika","Kingston","na",0,18.3,-77.5],["400","Jordanien","Amman","as",0,31,36],["392","Japan","Tokio","as",0,36,138],["398","Kasachstan","Astana","as",0,48,68],["404","Kenia","Nairobi","af",0,1,38],["417","Kirgisistan","Bischkek","as",0,41,75],["116","Kambodscha","Phnom Penh","as",0,13,105],["296","Kiribati","Süd-Tarawa","oc",1,1.4,173],["659","St. Kitts und Nevis","Basseterre","na",1,17.3,-62.7],["410","Südkorea","Seoul","as",0,37,127.5],["XK","Kosovo","Pristina","eu",0,42.7,21.2],["414","Kuwait","Kuwait-Stadt","as",0,29.5,45.8],["418","Laos","Vientiane","as",0,18,105],["422","Libanon","Beirut","as",0,33.8,35.8],["430","Liberia","Monrovia","af",0,6.5,-9.5],["434","Libyen","Tripolis","af",0,25,17],["662","St. Lucia","Castries","na",1,13.9,-61],["438","Liechtenstein","Vaduz","eu",1,47.3,9.5],["144","Sri Lanka","Colombo","as",0,7,81],["426","Lesotho","Maseru","af",0,-29.5,28.5],["440","Litauen","Vilnius","eu",0,56,24],["442","Luxemburg","Luxemburg","eu",1,49.8,6.2],["428","Lettland","Riga","eu",0,57,25],["504","Marokko","Rabat","af",0,32,-5],["492","Monaco","Monaco","eu",1,43.7,7.4],["498","Moldau","Chișinău","eu",0,47,29],["450","Madagaskar","Antananarivo","af",0,-20,47],["462","Malediven","Malé","as",1,3.3,73],["484","Mexiko","Mexiko-Stadt","na",0,23,-102],["584","Marshallinseln","Majuro","oc",1,9,168],["807","Nordmazedonien","Skopje","eu",0,41.8,22],["466","Mali","Bamako","af",0,17,-4],["470","Malta","Valletta","eu",1,35.8,14.6],["104","Myanmar","Naypyidaw","as",0,22,98],["499","Montenegro","Podgorica","eu",0,42.5,19.3],["496","Mongolei","Ulan Bator","as",0,46,105],["508","Mosambik","Maputo","af",0,-18.2,35],["478","Mauretanien","Nouakchott","af",0,20,-12],["480","Mauritius","Port Louis","af",1,-20.3,57.6],["454","Malawi","Lilongwe","af",0,-13.5,34],["458","Malaysia","Kuala Lumpur","as",0,2.5,112.5],["516","Namibia","Windhoek","af",0,-22,17],["562","Niger","Niamey","af",0,16,8],["566","Nigeria","Abuja","af",0,10,8],["558","Nicaragua","Managua","na",0,13,-85],["528","Niederlande","Amsterdam","eu",0,52.5,5.8],["578","Norwegen","Oslo","eu",0,62,10],["524","Nepal","Kathmandu","as",0,28,84],["520","Nauru","Yaren","oc",1,-0.5,166.9],["554","Neuseeland","Wellington","oc",0,-41,174],["512","Oman","Maskat","as",0,21,57],["586","Pakistan","Islamabad","as",0,30,70],["591","Panama","Panama-Stadt","na",0,9,-80],["604","Peru","Lima","sa",0,-10,-76],["608","Philippinen","Manila","as",0,13,122],["585","Palau","Ngerulmud","oc",1,7.5,134.5],["598","Papua-Neuguinea","Port Moresby","oc",0,-6,147],["616","Polen","Warschau","eu",0,52,20],["408","Nordkorea","Pjöngjang","as",0,40,127],["620","Portugal","Lissabon","eu",0,39.5,-8],["600","Paraguay","Asunción","sa",0,-23,-58],["275","Palästina","Ramallah","as",0,31.9,35.2],["634","Katar","Doha","as",0,25.5,51.3],["642","Rumänien","Bukarest","eu",0,46,25],["643","Russland","Moskau","eu",0,60,100],["646","Ruanda","Kigali","af",0,-2,30],["682","Saudi-Arabien","Riad","as",0,25,45],["729","Sudan","Khartum","af",0,15,30],["686","Senegal","Dakar","af",0,14,-14],["702","Singapur","Singapur","as",1,1.4,103.8],["090","Salomonen","Honiara","oc",0,-8,159],["694","Sierra Leone","Freetown","af",0,8.5,-11.5],["222","El Salvador","San Salvador","na",0,13.8,-88.9],["674","San Marino","San Marino","eu",1,43.8,12.4],["706","Somalia","Mogadischu","af",0,10,49],["688","Serbien","Belgrad","eu",0,44,21],["728","Südsudan","Juba","af",0,7,30],["678","São Tomé und Príncipe","São Tomé","af",1,1,7],["740","Suriname","Paramaribo","sa",0,4,-56],["703","Slowakei","Bratislava","eu",0,48.7,19.5],["705","Slowenien","Ljubljana","eu",0,46.1,14.8],["752","Schweden","Stockholm","eu",0,62,15],["748","Eswatini","Mbabane","af",0,-26.5,31.5],["690","Seychellen","Victoria","af",1,-4.6,55.7],["760","Syrien","Damaskus","as",0,35,38],["148","Tschad","N’Djamena","af",0,15,19],["768","Togo","Lomé","af",0,8,1.2],["764","Thailand","Bangkok","as",0,15,100],["762","Tadschikistan","Duschanbe","as",0,39,71],["795","Turkmenistan","Aschgabat","as",0,40,60],["626","Osttimor","Dili","as",0,-8.8,125.9],["776","Tonga","Nukuʻalofa","oc",1,-20,-175],["780","Trinidad und Tobago","Port of Spain","na",0,11,-61],["788","Tunesien","Tunis","af",0,34,9],["792","Türkei","Ankara","as",0,39,35],["798","Tuvalu","Funafuti","oc",1,-8,178],["158","Taiwan","Taipeh","as",0,23.5,121],["834","Tansania","Dodoma","af",0,-6,35],["800","Uganda","Kampala","af",0,1,32],["804","Ukraine","Kyjiw (Kiew)","eu",0,49,32],["858","Uruguay","Montevideo","sa",0,-33,-56],["840","Vereinigte Staaten","Washington, D.C.","na",0,38,-97],["860","Usbekistan","Taschkent","as",0,41,64],["336","Vatikanstadt","Vatikanstadt","eu",1,41.9,12.5],["670","St. Vincent und die Grenadinen","Kingstown","na",1,13.3,-61.2],["862","Venezuela","Caracas","sa",0,8,-66],["704","Vietnam","Hanoi","as",0,16.2,107.8],["548","Vanuatu","Port Vila","oc",0,-16,167],["882","Samoa","Apia","oc",1,-13.6,-172.3],["887","Jemen","Sanaa","as",0,15,48],["710","Südafrika","Pretoria","af",0,-29,24],["894","Sambia","Lusaka","af",0,-15,30],["716","Simbabwe","Harare","af",0,-20,30]];
+const MAP_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json";
+const REGIONS = [
+  {id:'world', name:'Welt', box:null, rot:-11},
+  {id:'eu', name:'Europa', box:[[-25,34],[45,71]], rot:-11},
+  {id:'af', name:'Afrika', box:[[-20,-36],[55,38]], rot:-11},
+  {id:'as', name:'Asien', box:[[25,-11],[150,56]], rot:-11},
+  {id:'na', name:'Nord- & Mittelamerika', box:[[-170,6],[-52,72]], rot:-11},
+  {id:'sa', name:'Südamerika', box:[[-82,-56],[-34,13]], rot:-11},
+  {id:'oc', name:'Ozeanien', box:[[110,-48],[200,10]], rot:-160},
+];
+const C = new Map(DATA.map(d => [d[0], {id:d[0], name:d[1], cap:d[2], reg:d[3], small:!!d[4], ll:[d[6],d[5]]}]));
+const ALIAS = {'Kosovo':'XK','Somaliland':'706','N. Cyprus':'196'};
+
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem('wl_'+k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem('wl_'+k, JSON.stringify(v)); }catch(e){} }
+};
+
+const $ = s => document.querySelector(s);
+const svg = d3.select('#map');
+const root = svg.append('g');
+let W, H, projection, path, features = [], zoom, curK = 1;
+let settings = Object.assign({mode:'country', region:'world'}, store.get('settings') || {});
+
+// ---------- Karte ----------
+async function loadMap(){
+  const topo = await (await fetch(MAP_URL)).json();
+  const fc = topojson.feature(topo, topo.objects.countries).features;
+  features = fc.filter(f => f.id !== '010').map(f => {
+    const id = ALIAS[f.properties.name] || f.id;
+    return {f, id, info: C.get(id)};
+  });
+}
+
+function bigPolyCentroid(f){
+  const g = f.geometry;
+  if (g.type !== 'MultiPolygon') return d3.geoCentroid(f);
+  let best = null, a = -1;
+  for (const p of g.coordinates){ const poly = {type:'Polygon', coordinates:p}; const ar = d3.geoArea(poly); if (ar > a){ a = ar; best = poly; } }
+  return d3.geoCentroid(best);
+}
+
+function render(region){
+  W = innerWidth; H = innerHeight;
+  svg.attr('viewBox', [0,0,W,H]);
+  projection = d3.geoNaturalEarth1().rotate([region.rot,0]).fitExtent([[8,8],[W-8,H-8]], {type:'Sphere'});
+  path = d3.geoPath(projection);
+  root.selectAll('*').remove();
+  root.append('path').attr('class','sphere').attr('d', path({type:'Sphere'}));
+  root.append('path').attr('class','grat').attr('d', path(d3.geoGraticule10()));
+  root.append('g').selectAll('path').data(features).join('path')
+    .attr('class','c').attr('d', d => path(d.f)).attr('data-id', d => d.id)
+    .on('click', (e,d) => onPick(d.id));
+  // Punkte für sehr kleine Länder und Inselstaaten
+  const dots = [];
+  for (const info of C.values()){
+    if (!info.small) continue;
+    const feat = features.find(x => x.id === info.id);
+    const ll = feat ? bigPolyCentroid(feat.f) : info.ll;
+    const p = projection(ll); if (p) dots.push({id:info.id, x:p[0], y:p[1]});
+  }
+  root.append('g').selectAll('circle').data(dots).join('circle')
+    .attr('class','dot off').attr('data-id', d => d.id).attr('cx', d => d.x).attr('cy', d => d.y)
+    .on('click', (e,d) => { e.stopPropagation(); onPick(d.id); });
+
+  zoom = d3.zoom().scaleExtent([1, 60]).translateExtent([[-W*0.25,-H*0.25],[W*1.25,H*1.25]])
+    .on('zoom', e => { root.attr('transform', e.transform); curK = e.transform.k; sizeDots(); });
+  svg.call(zoom).on('dblclick.zoom', null);
+  sizeDots();
+}
+function sizeDots(){ root.selectAll('circle.dot').attr('r', Math.max(2.2, 7 / Math.sqrt(curK)) / Math.sqrt(curK)); }
+
+function fitRegion(region, dur=600){
+  if (!region.box){ svg.transition().duration(dur).call(zoom.transform, d3.zoomIdentity); return; }
+  const [[x0,y0],[x1,y1]] = region.box;
+  const pts = [];
+  for (let i=0;i<=8;i++) for (let j=0;j<=8;j++) { const p = projection([x0+(x1-x0)*i/8, y0+(y1-y0)*j/8]); if (p) pts.push(p); }
+  const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
+  const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
+  const top = $('#hud').offsetHeight || 120, bottom = 80;
+  const k = Math.min(W/(bx1-bx0), (H-top-bottom)/(by1-by0)) * 0.95;
+  const tx = W/2 - k*(bx0+bx1)/2, ty = top + (H-top-bottom)/2 - k*(by0+by1)/2;
+  svg.transition().duration(dur).call(zoom.transform, d3.zoomIdentity.translate(tx,ty).scale(k));
+}
+function zoomTo(id){
+  const feat = features.find(x => x.id === id);
+  const t = d3.zoomTransform(svg.node());
+  let c, k;
+  if (feat){
+    const [[a,b],[c2,d]] = path.bounds(feat.f);
+    const sw = (c2-a)*t.k, sh = (d-b)*t.k;
+    c = projection(bigPolyCentroid(feat.f));
+    const sc = c && t.apply(c);
+    // schon gut sichtbar? Dann Karte nicht bewegen
+    if (sc && sc[0] > 40 && sc[0] < W-40 && sc[1] > 140 && sc[1] < H-100 && Math.max(sw,sh) > 18) return;
+    k = Math.min(8, Math.max(t.k, 0.3 * Math.min(W/Math.max(c2-a,1), H/Math.max(d-b,1))));
+  } else { c = projection(C.get(id).ll); k = Math.max(t.k, 5); }
+  if (!c) return;
+  svg.transition().duration(700).call(zoom.transform, d3.zoomIdentity.translate(W/2 - k*c[0], H/2 + 40 - k*c[1]).scale(k));
+}
+
+// ---------- Spiel ----------
+let game = null, timer = null;
+const els = id => root.selectAll(`[data-id="${CSS.escape(id)}"]`);
+
+function poolFor(region){
+  return [...C.values()].filter(c => (region === 'world' || c.reg === region) && (features.some(f => f.id === c.id) || c.small));
+}
+function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j = Math.random()*(i+1)|0; [a[i],a[j]] = [a[j],a[i]]; } return a; }
+
+function startGame(list, label){
+  const region = REGIONS.find(r => r.id === settings.region);
+  render(region);
+  const active = new Set(poolFor(settings.region).map(c => c.id));
+  root.selectAll('path.c').classed('on', d => active.has(d.id));
+  root.selectAll('circle.dot').classed('off', d => !active.has(d.id));
+  game = {queue: shuffle(list.map(c => c.id)), idx: 0, tries: 0, results: {}, start: Date.now(), active, label, done:false};
+  $('#menu').hidden = true; $('#result').hidden = true;
+  $('#hud').style.display = 'flex'; $('#tools').style.display = 'flex';
+  requestAnimationFrame(() => fitRegion(region, 0));
+  clearInterval(timer); timer = setInterval(tick, 1000); tick();
+  ask();
+}
+function tick(){ if (!game) return; const s = Math.floor((Date.now()-game.start)/1000); $('#pTime').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+
+function ask(){
+  const id = game.queue[game.idx], c = C.get(id);
+  game.tries = 0; game.locked = false;
+  $('#pAsk').textContent = settings.mode === 'capital' ? 'In welchem Land liegt' : 'Wo liegt';
+  $('#pName').textContent = settings.mode === 'capital' ? c.cap : c.name;
+  $('#pCount').textContent = `${game.idx+1} / ${game.queue.length}`;
+  $('#pTries').textContent = '3 Versuche';
+  $('#pBar').style.width = (game.idx / game.queue.length * 100) + '%';
+  $('#bNext').hidden = true; $('#bSkip').hidden = false;
+}
+
+function onPick(id){
+  if (!game || game.locked || !game.active.has(id)) return;
+  const want = game.queue[game.idx];
+  if (game.results[id] && id !== want) { toast(`${C.get(id).name} – schon erledigt`, 'bad'); return; }
+  if (id === want){
+    const grade = game.tries === 0 ? 1 : 2;
+    finishItem(grade);
+    const c = C.get(want);
+    toast(settings.mode === 'capital' ? `Richtig: ${c.cap} liegt in ${c.name}` : `Richtig: ${c.name}`, 'good');
+    setTimeout(next, 650);
+  } else {
+    game.tries++;
+    const e = els(id); e.classed('miss', true); setTimeout(() => e.classed('miss', false), 700);
+    toast(`Das ist ${C.get(id)?.name || 'kein Land aus dieser Runde'}`, 'bad');
+    const left = 3 - game.tries;
+    $('#pTries').textContent = left > 0 ? `${left} ${left === 1 ? 'Versuch' : 'Versuche'}` : 'Aufgelöst';
+    if (left <= 0) reveal();
+  }
+}
+function finishItem(grade){
+  const want = game.queue[game.idx];
+  game.results[want] = grade; game.locked = true;
+  els(want).classed('target', false).classed('g'+grade, true);
+}
+function reveal(){
+  const want = game.queue[game.idx];
+  finishItem(3);
+  els(want).classed('g3', false).classed('target', true);
+  zoomTo(want);
+  const c = C.get(want);
+  toast(settings.mode === 'capital' ? `${c.cap} liegt in ${c.name}` : `Hier liegt ${c.name}`, 'bad', 2600);
+  $('#bNext').hidden = false; $('#bSkip').hidden = true;
+}
+function next(){
+  if (!game) return;
+  const prev = game.queue[game.idx];
+  els(prev).classed('target', false).classed('g' + game.results[prev], true);
+  game.idx++;
+  if (game.idx >= game.queue.length) return endGame();
+  ask();
+}
+
+function endGame(){
+  clearInterval(timer);
+  const secs = Math.floor((Date.now()-game.start)/1000);
+  const ids = game.queue, n = ids.length;
+  const g = k => ids.filter(i => game.results[i] === k).length;
+  const first = g(1), pct = Math.round(first / n * 100);
+  $('#pBar').style.width = '100%';
+  const key = settings.mode + '_' + settings.region;
+  if (!game.label){
+    const best = store.get('best') || {};
+    if (!best[key] || pct > best[key].pct || (pct === best[key].pct && secs < best[key].secs)) best[key] = {pct, secs};
+    store.set('best', best);
+  }
+  const misses = ids.filter(i => game.results[i] !== 1);
+  game.misses = misses.map(i => C.get(i));
+  $('#rTitle').textContent = `${settings.mode === 'capital' ? 'Hauptstädte' : 'Länder'} · ${REGIONS.find(r => r.id === settings.region).name}${game.label ? ' · ' + game.label : ''}`;
+  $('#rPct').textContent = pct + ' %';
+  $('#rSub').textContent = 'beim ersten Versuch';
+  $('#rStats').innerHTML = `<span><i style="background:var(--good)"></i><b>${first}</b> sofort</span><span><i style="background:var(--close)"></i><b>${g(2)}</b> im 2./3. Versuch</span><span><i style="background:var(--bad)"></i><b>${g(3)}</b> nicht gewusst</span><span>Zeit <b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b></span>`;
+  const ul = $('#rMiss'); ul.innerHTML = '';
+  $('#rMissLbl').textContent = misses.length ? `Noch üben (${misses.length})` : 'Alles beim ersten Versuch richtig';
+  for (const c of game.misses){
+    const li = document.createElement('li');
+    li.innerHTML = settings.mode === 'capital' ? `<b></b><span></span>` : `<b></b><span></span>`;
+    li.querySelector('b').textContent = settings.mode === 'capital' ? c.cap : c.name;
+    li.querySelector('span').textContent = settings.mode === 'capital' ? c.name : (game.results[c.id] === 2 ? '2./3. Versuch' : 'nicht gewusst');
+    ul.appendChild(li);
+  }
+  $('#bRetryMiss').hidden = !misses.length;
+  $('#hud').style.display = 'none'; $('#tools').style.display = 'none';
+  $('#result').hidden = false;
+}
+
+let toastT;
+function toast(msg, kind, ms=1400){
+  const t = $('#toast'); t.textContent = msg; t.className = 'show ' + (kind||'');
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = '', ms);
+}
+
+// ---------- Menü ----------
+function buildMenu(){
+  const box = $('#regions'); box.innerHTML = '';
+  for (const r of REGIONS){
+    const b = document.createElement('button');
+    b.className = 'opt'; b.dataset.region = r.id;
+    b.innerHTML = `${r.name} <em>${poolFor(r.id).length}</em>`;
+    box.appendChild(b);
+  }
+  syncMenu();
+}
+function syncMenu(){
+  document.querySelectorAll('#modes .opt').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === settings.mode));
+  document.querySelectorAll('#regions .opt').forEach(b => b.setAttribute('aria-pressed', b.dataset.region === settings.region));
+  const best = (store.get('best') || {})[settings.mode + '_' + settings.region];
+  $('#best').textContent = best ? `Bestwert hier: ${best.pct} % in ${Math.floor(best.secs/60)}:${String(best.secs%60).padStart(2,'0')}` : '';
+}
+function showMenu(){
+  clearInterval(timer); game = null;
+  $('#hud').style.display = 'none'; $('#tools').style.display = 'none'; $('#result').hidden = true;
+  render(REGIONS[0]);
+  root.selectAll('path.c').classed('on', false);
+  syncMenu(); $('#menu').hidden = false;
+}
+$('#modes').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; settings.mode = b.dataset.mode; store.set('settings', settings); syncMenu(); });
+$('#regions').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; settings.region = b.dataset.region; store.set('settings', settings); syncMenu(); });
+$('#bStart').onclick = () => startGame(poolFor(settings.region));
+$('#bAgain').onclick = () => startGame(poolFor(settings.region));
+$('#bRetryMiss').onclick = () => startGame(game.misses, 'Fehler-Runde');
+$('#bMenu').onclick = showMenu;
+$('#bQuit').onclick = showMenu;
+$('#bFit').onclick = () => fitRegion(REGIONS.find(r => r.id === settings.region));
+$('#bSkip').onclick = () => { if (game && !game.locked) { game.tries = 3; $('#pTries').textContent = 'Aufgelöst'; reveal(); } };
+$('#bNext').onclick = next;
+
+let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => {
+  if (!game) { render(REGIONS[0]); return; }
+  const done = game.results, active = game.active, cur = game.queue[game.idx];
+  render(REGIONS.find(r => r.id === settings.region));
+  root.selectAll('path.c').classed('on', d => active.has(d.id));
+  root.selectAll('circle.dot').classed('off', d => !active.has(d.id));
+  for (const id in done) els(id).classed('g' + done[id], !(id === cur && done[id] === 3)).classed('target', id === cur && done[id] === 3);
+  fitRegion(REGIONS.find(r => r.id === settings.region), 0);
+}, 200); });
+
+loadMap().then(() => { $('#loading').remove(); buildMenu(); showMenu(); })
+  .catch(() => { $('#loading').textContent = 'Die Karte konnte nicht geladen werden. Prüfe deine Internetverbindung und lade die Seite neu.'; });
+</script>
+</body>
+</html>
