@@ -12,14 +12,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
-<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@5.12.0/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 :root{
   --ocean:#0b1d26; --land:#d9ceb5; --ink:#f3ecdc; --ink-2:#a9bcc4; --panel:#13303c; --line:#24485a;
   --good:#3fae7a; --close:#e3b341; --bad:#e0574f; --accent:#e3b341;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--ocean);color:var(--ink);font-family:Manrope,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#050d12;color:var(--ink);font-family:Manrope,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 ::selection{background:var(--accent);color:var(--ocean)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -182,6 +182,12 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
     <button class="opt" data-val="sat">Satellit<span>Echte Luftbilder</span></button>
   </div>
 
+  <div class="lbl">Darstellung</div>
+  <div class="seg" data-key="proj">
+    <button class="opt" data-val="globe">Globus<span>Zum Drehen wie eine Erdkugel</span></button>
+    <button class="opt" data-val="flat">Flach<span>Klassische Weltkarte</span></button>
+  </div>
+
   <button class="start" id="bStart">Los geht’s</button>
   <div class="best" id="best"></div>
 </div></section>
@@ -203,7 +209,7 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
   </div>
 </div></section>
 
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.12.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script>
 // [id, Name, Hauptstadt, Region, klein, lon, lat, [W,S,O,N], auf Karte]
@@ -217,7 +223,7 @@ const REGIONS = [
   {id:'as',    name:'Asien',     b:[[25,-11],[150,56]]},
   {id:'na',    name:'Nord- & Mittelamerika', b:[[-170,6],[-52,72]]},
   {id:'sa',    name:'Südamerika',b:[[-82,-56],[-34,13]]},
-  {id:'oc',    name:'Ozeanien',  b:[[110,-48],[200,12]]},
+  {id:'oc',    name:'Ozeanien',  b:[[110,-48],[205,12]]},
 ];
 const C = new Map(DATA.map(d => [d[0], {id:d[0], name:d[1], cap:d[2], reg:d[3], small:!!d[4], c:[d[5],d[6]], bb:d[7], inMap:!!d[8]}]));
 const ALIAS = {'Kosovo':'XK','Somaliland':'706','N. Cyprus':'196'};
@@ -235,7 +241,7 @@ const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')
 const regionById = id => REGIONS.find(r => r.id === id);
 const HEART = on => `<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z" fill="${on ? COL.bad : 'none'}" stroke="${on ? COL.bad : '#5b7480'}" stroke-width="2"/></svg>`;
 
-let settings = Object.assign({mode:'country', region:'world', play:'learn', rule:'time', dur:120, view:'map'}, store.get('settings') || {});
+let settings = Object.assign({mode:'country', region:'world', play:'learn', rule:'time', dur:120, view:'map', proj:'globe'}, store.get('settings') || {});
 
 // ---------- Sicherheit (wie gut sitzt ein Land) ----------
 // Stufe 0–4 je Land und Kategorie: sofort richtig +1, im 2./3. Versuch −1, nicht gewusst = 0
@@ -259,6 +265,8 @@ function initMap(){
     container: 'map',
     style: {
       version: 8,
+      projection: {type: settings.proj === 'flat' ? 'mercator' : 'globe'},
+      sky: {'atmosphere-blend': ['interpolate',['linear'],['zoom'],0,1,4,0.6,7,0]},
       sources: { sat: {type:'raster', tiles:[SAT_URL], tileSize:256, maxzoom:19} },
       layers: [
         {id:'bg', type:'background', paint:{'background-color': COL.ocean}},
@@ -323,12 +331,23 @@ function setState(id, st){
   if (c.inMap) map.setFeatureState({source:'c', id}, st);
   if (c.small) map.setFeatureState({source:'d', id}, st);
 }
+// Jeden Zustand komplett neu setzen (removeFeatureState löscht in MapLibre nicht zuverlässig,
+// dadurch blieben Farben aus der vorherigen Runde hängen)
 function resetStates(activeIds){
-  map.removeFeatureState({source:'c'}); map.removeFeatureState({source:'d'});
-  for (const id of activeIds) setState(id, {on:true});
+  stopAllPulses();
+  const act = new Set(activeIds);
+  for (const id of C.keys()) setState(id, {on: act.has(id), g: 0, flash: false, miss: false});
 }
 function hudPad(){ return {top: ($('#hud').offsetHeight || 0) + 16, bottom: 84, left: 16, right: 16}; }
 function fitRegion(id, dur=500){
+  if (id === 'world' && settings.proj !== 'flat'){
+    // Ganze Erdkugel zeigen: Durchmesser des Globus = 512 · 2^zoom / π
+    const pad = game ? hudPad() : {top:24,bottom:24,left:16,right:16};
+    const space = Math.min(innerWidth - pad.left - pad.right, innerHeight - pad.top - pad.bottom) * 0.96;
+    const zoom = Math.log2(space * Math.PI / 512);
+    map.easeTo({center: [15, 20], zoom, padding: pad, duration: dur});
+    return;
+  }
   map.fitBounds(regionById(id).b, {padding: game ? hudPad() : {top:24,bottom:24,left:16,right:16}, duration: dur});
 }
 function zoomTo(id){
@@ -393,6 +412,7 @@ function newGame(ids, opts = {}){
   begin();
 }
 function begin(){
+  stopSpin();
   game.activeSet = new Set(poolFor(game.region));
   game.locked = false; game.t0 = Date.now();
   $('#menu').hidden = true; $('#result').hidden = true;
@@ -578,9 +598,21 @@ function syncMenu(){
     const what = run.play === 'comp' ? `Wettkampf ${RULES[run.rule]} · ${run.score} Punkte` : (run.label || 'Lernen');
     $('#resumeInfo').textContent = `${MODES[run.mode]} · ${regionById(run.region).name} · ${what} · ${Math.min(run.idx + 1, run.queue.length)} von ${run.queue.length}`;
   }
-  if (ready){ resetStates(poolFor(settings.region)); fitRegion(settings.region, 400); }
+  if (ready){ resetStates(poolFor(settings.region)); if (settings.proj === 'flat') fitRegion(settings.region, 400); }
 }
+// Im Menü dreht sich der Globus langsam
+let spinOn = false, spinLast = 0;
+function spin(ts){
+  if (!spinOn) return;
+  if (spinLast && ready && settings.proj !== 'flat' && !map.isMoving()){
+    const c = map.getCenter(); c.lng += (ts - spinLast) * 0.006; map.jumpTo({center: c});
+  }
+  spinLast = ts; requestAnimationFrame(spin);
+}
+function startSpin(){ if (spinOn) return; spinOn = true; spinLast = 0; requestAnimationFrame(spin); }
+function stopSpin(){ spinOn = false; }
 function showMenu(){
+  startSpin();
   $('#hud').style.display = 'none'; $('#tools').style.display = 'none'; $('#result').hidden = true;
   $('#menu').hidden = false;
   syncMenu();
@@ -590,6 +622,7 @@ document.querySelectorAll('[data-key]').forEach(g => g.addEventListener('click',
   const k = g.dataset.key; settings[k] = k === 'dur' ? +b.dataset.val : b.dataset.val;
   store.set('settings', settings);
   if (k === 'view') applyView();
+  if (k === 'proj' && map) map.setProjection({type: settings.proj === 'flat' ? 'mercator' : 'globe'});
   syncMenu();
 }));
 $('#regions').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; settings.region = b.dataset.region; store.set('settings', settings); syncMenu(); });
