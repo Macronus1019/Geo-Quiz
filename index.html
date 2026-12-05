@@ -43,7 +43,7 @@ h1,.big{font-family:"Bricolage Grotesque",Manrope,sans-serif}
 .time.low{color:var(--bad);font-weight:700}
 .bar{height:4px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translate(-50%,8px);opacity:0;background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;transition:opacity .15s,transform .15s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+#toast{z-index:20;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translate(-50%,8px);opacity:0;background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;transition:opacity .15s,transform .15s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.good{border-color:var(--good)} #toast.bad{border-color:var(--bad)}
 #tools{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:none;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
@@ -68,6 +68,13 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
 .opt span{display:block;font-weight:400;font-size:13px;color:var(--ink-2);margin-top:2px}
 .opt[aria-pressed="true"]{border-color:var(--accent);background:#2a2a1c}
 .reg{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;min-width:150px;flex:1 1 150px}
+.cat{flex:1 1 150px;display:flex;align-items:flex-start;gap:10px}
+.cat .box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);margin-top:1px;display:grid;place-items:center}
+.cat .box svg{width:14px;height:14px;stroke:#1c1405;stroke-width:3;fill:none;opacity:0}
+.cat[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent)}
+.cat[aria-pressed="true"] .box svg{opacity:1}
+.cat.soon{opacity:.5;cursor:default;border-style:dashed}
+.cat.soon .box{border-style:dashed}
 .reg em{white-space:nowrap;font-style:normal;font-weight:700;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .reg[aria-pressed="true"] em{color:var(--accent)}
 .reg .mini{grid-column:1/-1;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:6px}
@@ -102,6 +109,83 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
 .resume .start,.resume .ghost{height:48px;font-size:16px}
 [hidden]{display:none!important}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink-2);padding:24px;text-align:center}
+/* Streak & Erfolge im Menü */
+.toprow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--ocean);font-weight:700;font-size:15px;position:relative}
+.pill svg{width:20px;height:20px}
+.pill small{font-weight:400;color:var(--ink-2);font-size:13px}
+.pill .dot{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.pill.ach{flex:1;justify-content:flex-start}
+.pill.ach .pbar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;min-width:40px}
+.pill.ach .pbar i{display:block;height:100%;background:var(--accent)}
+/* Banner im Spiel */
+#achBanner{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-140%);z-index:30;display:flex;align-items:center;gap:12px;background:#16323e;border:1px solid var(--tc,#f2c14e);border-radius:16px;padding:10px 18px 10px 10px;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 24px -6px var(--tc,#f2c14e);transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s;opacity:0;max-width:calc(100% - 32px);pointer-events:none}
+#achBanner.show{transform:translate(-50%,0);opacity:1}
+#achBanner small{display:block;font-size:12px;color:var(--ink-2)}
+#achBanner b{font-size:16px}
+#achBanner em{font-style:normal;color:var(--tc);font-weight:800}
+/* Medaille */
+.medal{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--tc) 70%,#fff),var(--tc) 55%,color-mix(in srgb,var(--tc) 60%,#000));box-shadow:inset 0 -3px 6px rgba(0,0,0,.35),0 0 0 3px color-mix(in srgb,var(--tc) 35%,transparent)}
+.medal svg{width:26px;height:26px;stroke:#1a1206;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.medal.locked{background:#1b3440;box-shadow:inset 0 0 0 2px #2c4a58}
+.medal.locked svg{stroke:#58747f}
+.medal.sm{width:40px;height:40px}.medal.sm svg{width:20px;height:20px}
+/* Erfolge-Seite */
+#achSheet .card{max-width:640px}
+.achhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.achhead h2{margin:0;font-family:"Bricolage Grotesque",sans-serif;font-size:32px;font-weight:800;flex:1}
+.back{height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.back svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box2{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--ocean)}
+.box2 .k{font-size:13px;color:var(--ink-2);font-weight:700}
+.box2 .v{font-family:"Bricolage Grotesque",sans-serif;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:2px}
+.box2 .v small{font-size:15px;color:var(--ink-2);font-family:Manrope,sans-serif;font-weight:600}
+.box2 .track{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px}
+.box2 .track i{display:block;height:100%;background:var(--accent)}
+.tiers{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tiers span{display:inline-flex;align-items:center;gap:5px}
+.tiers i{width:10px;height:10px;border-radius:50%}
+.week{display:flex;gap:6px;margin-top:10px}
+.week span{flex:1;text-align:center;font-size:11px;color:var(--ink-2)}
+.week span i{display:block;height:22px;border-radius:7px;background:var(--line);margin-bottom:3px}
+.week span.on i{background:linear-gradient(180deg,#ffb347,#e0574f)}
+.week span.today{color:var(--ink);font-weight:700}
+.agrp{font-size:13px;font-weight:700;color:var(--ink-2);margin:22px 0 8px;letter-spacing:.03em}
+.alist{display:grid;gap:8px}
+.aitem{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--ocean);transition:box-shadow .4s}
+.aitem .t{flex:1;min-width:0}
+.aitem .nm{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.aitem .nm b{font-size:16px}
+.aitem .nm em{font-style:normal;font-size:13px;font-weight:800;color:var(--tc,var(--ink-2));white-space:nowrap}
+.aitem p{margin:2px 0 0;font-size:13px;color:var(--ink-2);line-height:1.35}
+.aitem .prog{display:flex;align-items:center;gap:10px;margin-top:8px}
+.aitem .prog .track{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.aitem .prog .track i{display:block;height:100%;background:var(--tc,var(--accent))}
+.aitem .prog span{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pips{display:flex;gap:4px;margin-top:8px}
+.pips i{width:16px;height:5px;border-radius:3px;background:var(--line)}
+.aitem.hit{box-shadow:0 0 0 2px var(--tc),0 0 30px -4px var(--tc)}
+/* Freischalt-Show */
+#show{position:fixed;inset:0;z-index:50;pointer-events:auto}
+#show[hidden]{display:none}
+#show canvas{position:absolute;inset:0;width:100%;height:100%}
+#show .veil{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(8,22,30,.8),rgba(3,10,14,.95));transition:opacity .4s}
+#show .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#show .hero{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(0);display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;width:min(360px,90vw)}
+#show .rays{position:absolute;left:50%;top:44%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--tc) 45%,transparent) 0deg 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);opacity:0;animation:spinr 9s linear infinite}
+@keyframes spinr{to{transform:rotate(360deg)}}
+#show .hero .medal{width:120px;height:120px;box-shadow:inset 0 -6px 12px rgba(0,0,0,.35),0 0 0 6px color-mix(in srgb,var(--tc) 40%,transparent),0 0 60px 6px color-mix(in srgb,var(--tc) 60%,transparent)}
+#show .hero .medal svg{width:58px;height:58px}
+#show .hero small{font-size:14px;color:var(--ink-2);font-weight:700;letter-spacing:.06em}
+#show .hero b{font-family:"Bricolage Grotesque",sans-serif;font-size:32px;font-weight:800;line-height:1.05}
+#show .hero em{font-style:normal;font-size:18px;font-weight:800;color:var(--tc)}
+#show .hero p{margin:0;color:var(--ink-2);font-size:14px}
+#show .skip{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 20px);left:0;right:0;text-align:center;font-size:13px;color:var(--ink-2)}
+.shake{animation:shake .5s}
+@keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,3px)}}
+.ghost.hl{border-color:var(--accent);color:var(--accent)}
+@media (max-width:480px){.sum{grid-template-columns:1fr}.achhead h2{font-size:26px}}
 @media (max-width:480px){h1{font-size:32px}.card{padding:22px 18px}.tb .t{display:none}.tb{padding:0 14px}.reg{min-width:130px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -136,6 +220,10 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
     <h1>Wo liegt?</h1>
   </div>
   <p class="lead">Ein Name erscheint, du tippst die richtige Stelle auf der Karte an.</p>
+  <div class="toprow">
+    <button class="pill" id="streakPill" aria-label="Tages-Streak"></button>
+    <button class="pill ach" id="bAch"></button>
+  </div>
 
   <div class="resume" id="resume" hidden>
     <p><b>Angefangene Runde</b><span id="resumeInfo"></span></p>
@@ -145,11 +233,8 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
     </div>
   </div>
 
-  <div class="lbl">Kategorie</div>
-  <div class="seg" data-key="mode">
-    <button class="opt" data-val="country">Länder<span>Wo liegt Peru?</span></button>
-    <button class="opt" data-val="capital">Hauptstädte<span>Tippe das Land zur Stadt</span></button>
-  </div>
+  <div class="lbl">Kategorien <span style="font-weight:400">· mehrere antippen zum Mischen</span></div>
+  <div class="chips" id="cats"></div>
 
   <div class="lbl">Region <span style="font-weight:400">· wie sicher du schon bist</span></div>
   <div class="chips" id="regions"></div>
@@ -203,11 +288,26 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
   <div class="lbl" id="rMissLbl">Noch üben</div>
   <ul class="miss-list" id="rMiss"></ul>
   <div class="row">
+    <button class="ghost hl" id="bResAch" hidden>Neue Erfolge ansehen</button>
     <button class="start" id="bRetryMiss">Fehler üben</button>
     <button class="ghost" id="bAgain">Nochmal</button>
     <button class="ghost" id="bMenu">Menü</button>
   </div>
 </div></section>
+
+<section class="sheet" id="achSheet" hidden><div class="card">
+  <div class="achhead">
+    <button class="back" id="bAchBack"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Zurück</button>
+    <h2>Erfolge</h2>
+  </div>
+  <div class="sum">
+    <div class="box2"><div class="k">Abzeichen</div><div class="v" id="aCount"></div><div class="track"><i id="aBar"></i></div><div class="tiers" id="aTiers"></div></div>
+    <div class="box2"><div class="k">Tages-Streak</div><div class="v" id="aStreak"></div><div class="week" id="aWeek"></div></div>
+  </div>
+  <div id="aGroups"></div>
+</div></section>
+<div id="achBanner" role="status" aria-live="polite"></div>
+<div id="show" hidden><div class="veil"></div><div class="rays"></div><canvas></canvas><div class="hero"></div><div class="flash"></div><div class="skip">Tippen zum Überspringen</div></div>
 
 <script src="https://unpkg.com/maplibre-gl@5.12.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
@@ -229,7 +329,16 @@ const C = new Map(DATA.map(d => [d[0], {id:d[0], name:d[1], cap:d[2], reg:d[3], 
 const ALIAS = {'Kosovo':'XK','Somaliland':'706','N. Cyprus':'196'};
 const COL = {good:'#3fae7a', close:'#e3b341', bad:'#e0574f', accent:'#f4c95d', land:'#d9ceb5', off:'#1a313c', ocean:'#0b1d26'};
 const RULES = {time:'auf Zeit', lives:'mit 3 Leben', both:'Zeit + Leben'};
-const MODES = {country:'Länder', capital:'Hauptstädte'};
+// Kategorien: neue (Flüsse, Gebirge, …) kommen später einfach hier dazu.
+// Jede Frage ist ein Schlüssel "kategorie:land", z. B. "capital:040".
+const CATS = {
+  country: {name:'Länder', hint:'Wo liegt Peru?', ask:'Wo liegt', q:c => c.name, right:c => `Richtig: ${c.name}`, show:c => `Hier liegt ${c.name}`, short:c => c.name},
+  capital: {name:'Hauptstädte', hint:'Tippe das Land zur Stadt', ask:'In welchem Land liegt', q:c => c.cap, right:c => `Richtig: ${c.cap} liegt in ${c.name}`, show:c => `${c.cap} liegt in ${c.name}`, short:c => `${c.cap} liegt in ${c.name}`},
+};
+const SOON = ['Flüsse', 'Gebirge', 'Sehenswürdigkeiten', 'Bundesländer'];
+const catName = cats => cats.map(k => CATS[k].name).join(' + ');
+const split = key => { const i = key.indexOf(':'); return [key.slice(0, i), key.slice(i + 1)]; };
+const target = key => split(key)[1];
 
 const store = {
   get(k){ try{ return JSON.parse(localStorage.getItem('wl_'+k)); }catch(e){ return null; } },
@@ -241,7 +350,12 @@ const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')
 const regionById = id => REGIONS.find(r => r.id === id);
 const HEART = on => `<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z" fill="${on ? COL.bad : 'none'}" stroke="${on ? COL.bad : '#5b7480'}" stroke-width="2"/></svg>`;
 
-let settings = Object.assign({mode:'country', region:'world', play:'learn', rule:'time', dur:120, view:'map', proj:'globe'}, store.get('settings') || {});
+let settings = Object.assign({cats:['country'], region:'world', play:'learn', rule:'time', dur:120, view:'map', proj:'globe'}, store.get('settings') || {});
+
+{ const saved = store.get('settings') || {}; if (!Array.isArray(saved.cats) && CATS[saved.mode]) settings.cats = [saved.mode]; }
+if (!Array.isArray(settings.cats)) settings.cats = ['country'];
+settings.cats = settings.cats.filter(k => CATS[k]); if (!settings.cats.length) settings.cats = ['country'];
+delete settings.mode;
 
 // ---------- Sicherheit (wie gut sitzt ein Land) ----------
 // Stufe 0–4 je Land und Kategorie: sofort richtig +1, im 2./3. Versuch −1, nicht gewusst = 0
@@ -252,11 +366,13 @@ function updateMastery(mode, id, grade){
   m[id] = grade === 1 ? Math.min(4, l + 1) : grade === 2 ? Math.max(0, l - 1) : 0;
   store.set('mastery', mastery);
 }
-function confidence(mode, region){
-  const ids = poolFor(region); if (!ids.length) return 0;
-  const m = mastery[mode] || {};
-  return Math.round(ids.reduce((s, id) => s + (m[id] || 0), 0) / (ids.length * 4) * 100);
+function confidence(cats, region){
+  const ids = poolFor(region); if (!ids.length || !cats.length) return 0;
+  let sum = 0;
+  for (const k of cats){ const m = mastery[k] || {}; for (const id of ids) sum += m[id] || 0; }
+  return Math.round(sum / (ids.length * cats.length * 4) * 100);
 }
+function questionsFor(cats, region){ return cats.flatMap(k => poolFor(region).map(id => k + ':' + id)); }
 
 // ---------- Karte ----------
 let map, ready = false;
@@ -401,13 +517,13 @@ const isComp = () => game.play === 'comp';
 const hasTime = () => isComp() && game.rule !== 'lives';
 const hasLives = () => isComp() && game.rule !== 'time';
 
-function newGame(ids, opts = {}){
+function newGame(keys, opts = {}){
   stopAllPulses();
   const play = opts.label ? 'learn' : settings.play;
   game = {
-    mode: settings.mode, region: settings.region, play, rule: settings.rule, dur: +settings.dur,
-    queue: shuffle([...ids]), idx: 0, tries: 0, results: {}, elapsed: 0, lives: 3, score: 0, streak: 0, bestStreak: 0,
-    label: opts.label || '', conf0: confidence(settings.mode, settings.region)
+    cats: [...settings.cats], region: settings.region, play, rule: settings.rule, dur: +settings.dur,
+    queue: shuffle([...keys]), idx: 0, tries: 0, results: {}, elapsed: 0, lives: 3, score: 0, streak: 0, bestStreak: 0,
+    label: opts.label || '', conf0: confidence(settings.cats, settings.region), satAll: settings.view === 'sat'
   };
   begin();
 }
@@ -418,7 +534,7 @@ function begin(){
   $('#menu').hidden = true; $('#result').hidden = true;
   $('#hud').style.display = 'flex'; $('#tools').style.display = 'flex';
   resetStates(game.activeSet);
-  for (const id in game.results) setState(id, {g: game.results[id]});
+  for (const key in game.results) setState(target(key), {g: game.results[key]});
   $('#bSkip').hidden = isComp();
   fitRegion(game.region, 0);
   clearInterval(ticker); ticker = setInterval(tick, 250);
@@ -435,11 +551,12 @@ function tick(){
     if (left <= 0) endGame('time');
   } else { t.textContent = fmt(elapsed()); t.classList.remove('low'); }
 }
+const cur = () => { const [k, id] = split(game.queue[game.idx]); return {key: game.queue[game.idx], cat: CATS[k], k, id, c: C.get(id)}; };
 function ask(){
-  const id = game.queue[game.idx], c = C.get(id);
+  const {cat, c} = cur();
   game.tries = 0; game.locked = false;
-  $('#pAsk').textContent = game.mode === 'capital' ? 'In welchem Land liegt' : 'Wo liegt';
-  $('#pName').textContent = game.mode === 'capital' ? c.cap : c.name;
+  $('#pAsk').textContent = cat.ask;
+  $('#pName').textContent = cat.q(c);
   const pr = $('#prompt'); pr.classList.remove('pop'); void pr.offsetWidth; pr.classList.add('pop');
   $('#pBar').style.width = (game.idx / game.queue.length * 100) + '%';
   $('#bNext').hidden = true; if (!isComp()) $('#bSkip').hidden = false;
@@ -453,12 +570,12 @@ function renderMeta(){
 }
 
 function onPick(id){
-  const want = game.queue[game.idx], c = C.get(want);
-  if (id === want){
+  const q = cur();
+  if (id === q.id){
     const grade = game.tries === 0 ? 1 : 2;
-    mark(want, grade);
     if (isComp()){ game.score++; game.streak++; game.bestStreak = Math.max(game.bestStreak, game.streak); }
-    toast(game.mode === 'capital' ? `Richtig: ${c.cap} liegt in ${c.name}` : `Richtig: ${c.name}`, 'good');
+    mark(q.key, grade);
+    toast(q.cat.right(q.c), 'good');
     return advance();
   }
   // falsch
@@ -466,9 +583,9 @@ function onPick(id){
   const picked = C.get(id).name;
   if (isComp()){
     game.streak = 0;
-    mark(want, 3);
-    pulse(want, 1800);
-    toast(`Das war ${picked}. ${game.mode === 'capital' ? c.cap + ' liegt in ' + c.name : c.name} blinkt jetzt.`, 'bad', 1800);
+    mark(q.key, 3);
+    pulse(q.id, 1800);
+    toast(`Das war ${picked}. ${q.cat.short(q.c)} blinkt jetzt.`, 'bad', 1800);
     if (hasLives()){
       game.lives--;
       if (game.lives <= 0){ renderMeta(); game.locked = true; saveRun(); setTimeout(() => endGame('lives'), 900); return; }
@@ -479,24 +596,28 @@ function onPick(id){
   toast(`Das ist ${picked}`, 'bad');
   if (game.tries >= 3) reveal(); else { renderMeta(); saveRun(); }
 }
-function mark(id, grade){
-  game.results[id] = grade;
+function mark(key, grade){
+  const [k, id] = split(key);
+  game.results[key] = grade;
   setState(id, {g: grade});
-  updateMastery(game.mode, id, grade);
+  updateMastery(k, id, grade);
+  recordAnswer(k, id, grade);
+  checkAch(true);
 }
 function reveal(){
-  const want = game.queue[game.idx], c = C.get(want);
-  mark(want, 3);
+  const q = cur();
+  mark(q.key, 3);
   game.locked = true;
-  pulse(want);
-  zoomTo(want);
-  toast(game.mode === 'capital' ? `${c.cap} liegt in ${c.name}` : `Hier liegt ${c.name}`, 'bad', 2400);
+  pulse(q.id);
+  zoomTo(q.id);
+  toast(q.cat.show(q.c), 'bad', 2400);
   $('#bNext').hidden = false; $('#bSkip').hidden = true;
   renderMeta(); saveRun();
 }
 function advance(){
-  stopPulse(game.queue[game.idx]);
-  setState(game.queue[game.idx], {g: game.results[game.queue[game.idx]]});
+  const q = cur();
+  stopPulse(q.id);
+  setState(q.id, {g: game.results[q.key] || 0});
   game.idx++;
   if (game.idx >= game.queue.length){ saveRun(); return endGame('done'); }
   saveRun();
@@ -508,6 +629,19 @@ function saveRun(){
   const {activeSet, t0, locked, ...rest} = game;
   store.set('run', Object.assign(rest, {elapsed: elapsed(), when: Date.now()}));
 }
+// Gespeicherte Runde laden (alte Runden aus Version 2 werden umgewandelt)
+function loadRun(){
+  const run = store.get('run');
+  if (!run || !Array.isArray(run.queue)) return null;
+  if (!run.cats){
+    const m = CATS[run.mode] ? run.mode : 'country';
+    run.cats = [m];
+    run.queue = run.queue.map(id => m + ':' + id);
+    const r = {}; for (const id in run.results) r[m + ':' + id] = run.results[id]; run.results = r;
+    delete run.mode;
+  }
+  return run;
+}
 function pauseRun(){
   if (!game) return;
   if (game.locked && !isComp()) advanceSilently();
@@ -515,6 +649,7 @@ function pauseRun(){
   clearInterval(ticker); stopAllPulses(); game = null;
 }
 function advanceSilently(){ game.idx++; game.locked = false; }
+const bestKey = o => [[...o.cats].sort().join('+'), o.region, o.play, o.play === 'comp' ? o.rule + (o.rule !== 'lives' ? o.dur : '') : ''].join('_');
 
 function endGame(reason){
   if (!game) return;
@@ -523,11 +658,11 @@ function endGame(reason){
   store.del('run');
   const g = k => Object.values(game.results).filter(v => v === k).length;
   const answered = Object.keys(game.results).length;
-  const key = [game.mode, game.region, game.play, game.play === 'comp' ? game.rule + (game.rule !== 'lives' ? game.dur : '') : ''].join('_');
+  const key = bestKey(game);
   const best = store.get('best') || {};
   let record = false;
   const reg = regionById(game.region).name;
-  $('#rTitle').textContent = `${MODES[game.mode]} · ${reg} · ${isComp() ? 'Wettkampf ' + RULES[game.rule] : (game.label || 'Lernen')}`;
+  $('#rTitle').textContent = `${catName(game.cats)} · ${reg} · ${isComp() ? 'Wettkampf ' + RULES[game.rule] : (game.label || 'Lernen')}`;
   if (isComp()){
     if (!best[key] || game.score > best[key].score){ record = !!best[key] || game.score > 0; best[key] = {score: game.score}; }
     $('#rBig').textContent = game.score;
@@ -542,27 +677,310 @@ function endGame(reason){
     $('#rStats').innerHTML = `<span><i style="background:var(--good)"></i><b>${g(1)}</b> sofort</span><span><i style="background:var(--close)"></i><b>${g(2)}</b> im 2./3. Versuch</span><span><i style="background:var(--bad)"></i><b>${g(3)}</b> nicht gewusst</span><span>Zeit <b>${fmt(secs)}</b></span>`;
   }
   store.set('best', best);
+  recordRound(reason, record, answered ? Math.round(g(1) / answered * 100) : 0, answered);
+  checkAch(true);
+  $('#bResAch').hidden = !unseenCount();
   $('#rRecord').hidden = !record;
-  const conf1 = confidence(game.mode, game.region), diff = conf1 - game.conf0;
-  $('#rConfLbl').textContent = `Sicherheit ${MODES[game.mode]} · ${reg}`;
+  const conf1 = confidence(game.cats, game.region), diff = conf1 - game.conf0;
+  $('#rConfLbl').textContent = `Sicherheit ${catName(game.cats)} · ${reg}`;
   $('#rConfVal').textContent = `${conf1} %${diff ? ` (${diff > 0 ? '+' : ''}${diff})` : ''}`;
   $('#rConfBar').style.width = game.conf0 + '%';
   requestAnimationFrame(() => requestAnimationFrame(() => $('#rConfBar').style.width = conf1 + '%'));
 
-  const misses = Object.keys(game.results).filter(i => game.results[i] !== 1);
+  const misses = Object.keys(game.results).filter(k => game.results[k] !== 1);
   game.missIds = misses;
   const ul = $('#rMiss'); ul.innerHTML = '';
   $('#rMissLbl').textContent = misses.length ? `Noch üben (${misses.length})` : 'Alles beim ersten Versuch richtig';
-  for (const id of misses){
-    const c = C.get(id), li = document.createElement('li');
-    li.append(Object.assign(document.createElement('b'), {textContent: game.mode === 'capital' ? c.cap : c.name}));
-    li.append(Object.assign(document.createElement('span'), {textContent: game.mode === 'capital' ? c.name : (game.results[id] === 2 ? '2./3. Versuch' : 'nicht gewusst')}));
+  for (const mk of misses){
+    const [k, id] = split(mk), c = C.get(id), li = document.createElement('li');
+    li.append(Object.assign(document.createElement('b'), {textContent: CATS[k].q(c)}));
+    li.append(Object.assign(document.createElement('span'), {textContent: k === 'capital' ? `Hauptstadt von ${c.name}` : (game.results[mk] === 2 ? '2./3. Versuch' : 'nicht gewusst')}));
     ul.append(li);
   }
   $('#bRetryMiss').hidden = !misses.length;
   $('#hud').style.display = 'none'; $('#tools').style.display = 'none';
   $('#result').hidden = false;
   game.locked = true; game.ended = true;
+}
+
+// ---------- Statistik, Streak & Erfolge ----------
+const S = Object.assign({rounds:0, answered:0, regions:[], curRun:0, bestRun:0, perfect:0, flawless:0, bestComp:0, blitz:0,
+  records:0, comebacks:0, mixed90:0, night:0, satRounds:0, lastDay:'', dayStreak:0, bestDay:0, days:[], known:{}, fails:{}}, store.get('stats') || {});
+const saveStats = () => store.set('stats', S);
+const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayStr(d); };
+function currentStreak(){ return (S.lastDay === dayStr() || S.lastDay === yesterday()) ? S.dayStreak : 0; }
+
+const SMALL = [...C.values()].filter(c => c.small).map(c => c.id);
+const CARIB = ['028','044','052','192','212','214','308','332','388','659','662','670','780'];
+const ISLANDS = [...C.values()].filter(c => CARIB.includes(c.id) || (c.reg === 'oc' && c.id !== '036')).map(c => c.id);
+const knownCount = ids => { const k = new Set(S.known.country || []); return ids.filter(id => k.has(id)).length; };
+
+const TIERS = [{n:'Bronze', c:'#d08f52'}, {n:'Silber', c:'#cfd8de'}, {n:'Gold', c:'#f2c14e'}, {n:'Platin', c:'#7fe0d6'}, {n:'Diamant', c:'#b89cff'}];
+const ICONS = {
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="#1a1206"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  crown:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  city:'<path d="M4 21V10l5-3v14M9 21V4l6 3v14M15 21v-9l5 2v7M3 21h18"/>',
+  dots:'<circle cx="7" cy="8" r="2"/><circle cx="16" cy="6" r="1.5"/><circle cx="12" cy="14" r="2.5"/><circle cx="18" cy="16" r="1.5"/><circle cx="6" cy="17" r="1.5"/>',
+  palm:'<path d="M12 21c0-5 1-9 3-12"/><path d="M15 9c-2-3-6-3-8-1M15 9c1-3 4-4 6-3M15 9c3 0 5 2 5 4M15 9c-3 1-4 4-4 6"/><path d="M4 21h16"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  chain:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6v4H9z"/>',
+  flame:'<path d="M12 21c-4 0-7-2.6-7-6.5 0-3.5 3-5.5 3.5-9 2.5 1.5 3.5 3.5 3.5 5.5 1-1 1.5-2.2 1.5-3.5 2.8 2 4.5 4.5 4.5 7 0 3.9-2 6.5-6 6.5z"/>',
+  stack:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/>',
+  redo:'<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>',
+  shuffle:'<path d="M3 7h4c4 0 6 10 10 10h4M3 17h4c1.7 0 3-1.8 4.2-4M13 9.2C14.3 7.6 15.5 7 17 7h4"/><path d="M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+  sat:'<path d="M8 8l8 8M5.5 10.5l5-5 3 3-5 5z"/><path d="M13.5 13.5l5-5 3 3-5 5zM9 15l-2 2M4 20a4 4 0 0 1 0-5"/>'
+};
+const pl = (n, a, b) => n === 1 ? a : b;
+const nf = n => n.toLocaleString('de-DE');
+const ACH = [
+  {id:'rounds', g:'Einstieg', name:'Rundendreher', icon:'flag', goals:[1,10,50,200,1000], d:n => `${nf(n)} ${pl(n,'Runde','Runden')} beenden`, v:() => S.rounds},
+  {id:'run', g:'Einstieg', name:'Volltreffer', icon:'target', goals:[10,25,50,100,250], d:n => `${n} Fragen hintereinander sofort richtig`, v:() => S.bestRun},
+  {id:'regions', g:'Einstieg', name:'Weltenbummler', icon:'globe', goals:[2,4,7], d:n => n === 7 ? 'In allen 7 Regionen eine Runde beenden' : `In ${n} Regionen eine Runde beenden`, v:() => S.regions.length},
+  {id:'perfect', g:'Können', name:'Perfekte Runde', icon:'star', goals:[1,3,10,25,50], d:n => `${n} ${pl(n,'Runde','Runden')} ganz ohne Fehler (ab 10 Fragen)`, v:() => S.perfect},
+  {id:'conts', g:'Können', name:'Kontinent-Meister', icon:'crown', goals:[1,2,3,4,6], d:n => n === 6 ? 'Alle 6 Regionen mit 100 % Sicherheit (Länder)' : `${n} ${pl(n,'Region','Regionen')} mit 100 % Sicherheit (Länder)`, v:() => REGIONS.filter(r => r.id !== 'world' && confidence(['country'], r.id) === 100).length},
+  {id:'world', g:'Können', name:'Kartograf', icon:'map', unit:' %', goals:[25,50,75,90,100], d:n => `${n} % Sicherheit bei allen Ländern der Welt`, v:() => confidence(['country'], 'world')},
+  {id:'caps', g:'Können', name:'Hauptstadt-Profi', icon:'city', unit:' %', goals:[25,50,75,90,100], d:n => `${n} % Sicherheit bei allen Hauptstädten der Welt`, v:() => confidence(['capital'], 'world')},
+  {id:'small', g:'Können', name:'Zwergen-Jäger', icon:'dots', goals:[5,10,20,25,SMALL.length], d:n => n === SMALL.length ? `Alle ${n} Kleinstaaten sofort richtig gefunden` : `${n} Kleinstaaten sofort richtig gefunden`, v:() => knownCount(SMALL)},
+  {id:'island', g:'Können', name:'Inselkönig', icon:'palm', goals:[5,10,15,20,ISLANDS.length], d:n => n === ISLANDS.length ? `Alle ${n} Inselstaaten in Pazifik und Karibik gefunden` : `${n} Inselstaaten in Pazifik und Karibik gefunden`, v:() => knownCount(ISLANDS)},
+  {id:'blitz', g:'Wettkampf', name:'Blitzmerker', icon:'bolt', goals:[10,20,30,40,50], d:n => `${n} Punkte in einer 1-Minuten-Runde`, v:() => S.blitz},
+  {id:'flawless', g:'Wettkampf', name:'Unverwundbar', icon:'shield', goals:[1,3,10,25,50], d:n => `${n}× eine Runde mit Leben beenden, ohne eins zu verlieren`, v:() => S.flawless},
+  {id:'combo', g:'Wettkampf', name:'Serientäter', icon:'chain', goals:[10,25,50,100,200], d:n => `Eine Serie von ${n} im Wettkampf`, v:() => S.bestComp},
+  {id:'records', g:'Wettkampf', name:'Rekordjäger', icon:'trophy', goals:[1,5,15,30,60], d:n => `${n}× einen eigenen Rekord knacken`, v:() => S.records},
+  {id:'days', g:'Dranbleiben', name:'Tagesform', icon:'flame', goals:[3,7,30,100,365], d:n => `${n} Tage am Stück spielen`, v:() => S.bestDay},
+  {id:'answers', g:'Dranbleiben', name:'Fleißig', icon:'stack', goals:[100,500,1000,5000,10000], d:n => `${nf(n)} Fragen beantworten`, v:() => S.answered},
+  {id:'comeback', g:'Dranbleiben', name:'Comeback', icon:'redo', goals:[1,10,25,50,100], d:n => `${n}× etwas sofort richtig, das vorher 3× falsch war`, v:() => S.comebacks},
+  {id:'mixed', g:'Dranbleiben', name:'Gemischtes Doppel', icon:'shuffle', goals:[1,3,10,25,50], d:n => `${n} gemischte ${pl(n,'Runde','Runden')} mit mindestens 90 %`, v:() => S.mixed90},
+  {id:'night', g:'Spaß', name:'Nachteule', icon:'moon', goals:[1], d:() => 'Zwischen Mitternacht und 4 Uhr spielen', v:() => S.night},
+  {id:'sat', g:'Spaß', name:'Satellitenauge', icon:'sat', goals:[1,5,25], d:n => `${n} ${pl(n,'Runde','Runden')} komplett in der Satellitenansicht`, v:() => S.satRounds},
+];
+const TOTAL_TIERS = ACH.reduce((s, a) => s + a.goals.length, 0);
+// Welche Farbe/Stärke hat Stufe t (1-basiert)? Erfolge mit weniger Stufen enden trotzdem bei Gold.
+const tierInfo = (a, t) => { const off = a.goals.length >= 5 ? 0 : a.goals.length === 3 ? 0 : 2; const i = Math.min(4, off + t - 1); return {...TIERS[i], level: i + 1}; };
+let achTier = store.get('ach') || {};      // erreichte Stufe je Erfolg
+let achSeen = store.get('achSeen') || {};  // schon mit Animation gezeigt
+const reached = a => { const v = a.v(); let t = 0; a.goals.forEach((g, i) => { if (v >= g) t = i + 1; }); return t; };
+const unseenCount = () => ACH.filter(a => (achTier[a.id] || 0) > (achSeen[a.id] || 0)).length;
+const earnedTiers = () => ACH.reduce((s, a) => s + (achTier[a.id] || 0), 0);
+
+function checkAch(banner = true){
+  const fresh = [];
+  for (const a of ACH){
+    const t = reached(a), old = achTier[a.id] || 0;
+    if (t > old){ for (let i = old + 1; i <= t; i++) fresh.push({a, t:i}); achTier[a.id] = t; }
+  }
+  if (fresh.length){ store.set('ach', achTier); if (banner) fresh.forEach(f => queueBanner(f.a, f.t)); }
+  return fresh;
+}
+function medal(a, t, cls = ''){
+  const ti = t ? tierInfo(a, t) : null;
+  return `<div class="medal ${cls} ${t ? '' : 'locked'}" style="${ti ? '--tc:' + ti.c : ''}"><svg viewBox="0 0 24 24">${ICONS[a.icon]}</svg></div>`;
+}
+
+// Mitzählen bei jeder Antwort
+function recordAnswer(k, id, grade){
+  const key = k + ':' + id;
+  S.answered++;
+  const today = dayStr();
+  if (S.lastDay !== today){
+    S.dayStreak = S.lastDay === yesterday() ? S.dayStreak + 1 : 1;
+    S.lastDay = today; S.bestDay = Math.max(S.bestDay, S.dayStreak);
+    S.days = [...S.days.filter(d => d !== today), today].slice(-60);
+  }
+  if (new Date().getHours() < 4) S.night = 1;
+  if (grade === 1){
+    S.curRun++; S.bestRun = Math.max(S.bestRun, S.curRun);
+    const kn = S.known[k] || (S.known[k] = []); if (!kn.includes(id)) kn.push(id);
+    if ((S.fails[key] || 0) >= 3){ S.comebacks++; delete S.fails[key]; }
+  } else S.curRun = 0;
+  if (grade === 3) S.fails[key] = (S.fails[key] || 0) + 1;
+  if (game && isComp()) S.bestComp = Math.max(S.bestComp, game.streak);
+  saveStats();
+}
+function recordRound(reason, record, pctFirst, answered){
+  S.rounds++;
+  if (!S.regions.includes(game.region)) S.regions.push(game.region);
+  const allFirst = answered > 0 && Object.values(game.results).every(v => v === 1);
+  if (reason === 'done' && !game.label && allFirst && game.queue.length >= 10) S.perfect++;
+  if (isComp() && game.rule !== 'time' && game.lives === 3 && answered > 0) S.flawless++;
+  if (isComp() && game.rule !== 'lives' && game.dur === 60) S.blitz = Math.max(S.blitz, game.score);
+  if (game.cats.length > 1 && answered >= 20 && pctFirst >= 90) S.mixed90++;
+  if (game.satAll && answered >= 10) S.satRounds++;
+  if (record) S.records++;
+  saveStats();
+}
+
+// Banner oben in der Runde (2,5 s)
+const bannerQ = []; let bannerBusy = false;
+function queueBanner(a, t){ bannerQ.push({a, t}); if (!bannerBusy) nextBanner(); }
+function nextBanner(){
+  const it = bannerQ.shift(); const el = $('#achBanner');
+  if (!it){ bannerBusy = false; return; }
+  bannerBusy = true;
+  const ti = tierInfo(it.a, it.t);
+  // unter der Frage-Leiste einblenden, damit die Frage lesbar bleibt
+  const hud = $('#hud');
+  el.style.top = hud.style.display === 'flex' ? (hud.getBoundingClientRect().bottom + 8) + 'px' : '';
+  el.style.setProperty('--tc', ti.c);
+  el.innerHTML = `${medal(it.a, it.t, 'sm')}<div><small>Erfolg freigeschaltet</small><b></b> <em>${ti.n}</em></div>`;
+  el.querySelector('b').textContent = it.a.name;
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(nextBanner, 380); }, 2500);
+}
+
+// Menü-Leiste: Streak + Erfolge
+function renderTopRow(){
+  const st = currentStreak(), today = S.lastDay === dayStr();
+  $('#streakPill').innerHTML = `<svg viewBox="0 0 24 24"><path d="${'M12 21c-4 0-7-2.6-7-6.5 0-3.5 3-5.5 3.5-9 2.5 1.5 3.5 3.5 3.5 5.5 1-1 1.5-2.2 1.5-3.5 2.8 2 4.5 4.5 4.5 7 0 3.9-2 6.5-6 6.5z'}" fill="${today ? '#ff8a3d' : 'none'}" stroke="${today ? '#ff8a3d' : '#58747f'}" stroke-width="2"/></svg>${st} <small>${st === 1 ? 'Tag' : 'Tage'}${!today && st ? ' · heute noch spielen' : ''}</small>`;
+  const e = earnedTiers(), n = unseenCount();
+  $('#bAch').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS.trophy}</svg>Erfolge <small>${e}/${TOTAL_TIERS}</small><span class="pbar"><i style="width:${Math.round(e / TOTAL_TIERS * 100)}%"></i></span>${n ? `<span class="dot">${n}</span>` : ''}`;
+}
+
+// Erfolge-Seite
+function renderAch(){
+  const e = earnedTiers();
+  $('#aCount').innerHTML = `${e} <small>von ${TOTAL_TIERS}</small>`;
+  $('#aBar').style.width = Math.round(e / TOTAL_TIERS * 100) + '%';
+  const counts = [0,0,0,0,0];
+  for (const a of ACH) for (let t = 1; t <= (achTier[a.id] || 0); t++) counts[tierInfo(a, t).level - 1]++;
+  $('#aTiers').innerHTML = TIERS.map((t, i) => `<span><i style="background:${t.c}"></i>${counts[i]} ${t.n}</span>`).join('');
+  const st = currentStreak();
+  $('#aStreak').innerHTML = `${st} <small>${st === 1 ? 'Tag' : 'Tage'} · Rekord ${S.bestDay}</small>`;
+  const wd = ['So','Mo','Di','Mi','Do','Fr','Sa'], days = new Set(S.days);
+  let w = '';
+  for (let i = 6; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate() - i); w += `<span class="${days.has(dayStr(d)) ? 'on' : ''} ${i === 0 ? 'today' : ''}"><i></i>${i === 0 ? 'Heute' : wd[d.getDay()]}</span>`; }
+  $('#aWeek').innerHTML = w;
+  const box = $('#aGroups'); box.innerHTML = '';
+  for (const grp of [...new Set(ACH.map(a => a.g))]){
+    box.insertAdjacentHTML('beforeend', `<div class="agrp">${grp}</div><div class="alist"></div>`);
+    const list = box.lastElementChild;
+    for (const a of ACH.filter(x => x.g === grp)){
+      const t = achTier[a.id] || 0, shownT = Math.min(t, achSeen[a.id] ?? t), ti = shownT ? tierInfo(a, shownT) : null;
+      const max = t >= a.goals.length, goal = a.goals[Math.min(t, a.goals.length - 1)], v = a.v();
+      const pct = max ? 100 : Math.min(100, Math.round(v / goal * 100));
+      const div = document.createElement('div');
+      div.className = 'aitem'; div.dataset.id = a.id;
+      if (ti) div.style.setProperty('--tc', ti.c);
+      div.innerHTML = `${medal(a, shownT)}<div class="t"><div class="nm"><b></b><em>${ti ? ti.n : 'Noch gesperrt'}</em></div><p></p>
+        <div class="prog"><div class="track"><i style="width:${pct}%"></i></div><span>${max ? 'Alle Stufen geschafft' : `${nf(Math.min(v, goal))}${a.unit || ''} / ${nf(goal)}${a.unit || ''}`}</span></div>
+        <div class="pips">${a.goals.map((_, i) => `<i style="${i < shownT ? 'background:' + tierInfo(a, i + 1).c : ''}"></i>`).join('')}</div></div>`;
+      div.querySelector('b').textContent = a.name;
+      div.querySelector('p').textContent = max ? a.d(a.goals[a.goals.length - 1]) : `Nächstes Ziel: ${a.d(goal)}`;
+      list.append(div);
+    }
+  }
+}
+function openAch(){
+  bannerQ.length = 0; $('#achBanner').classList.remove('show'); $('#toast').className = '';
+  $('#menu').hidden = true; $('#result').hidden = true; $('#achSheet').hidden = false;
+  // Noch nicht gezeigte Stufen: zuerst im alten Zustand zeichnen, dann mit Show freischalten
+  const pending = [];
+  for (const a of ACH){ const t = achTier[a.id] || 0, s = achSeen[a.id] || 0; for (let i = s + 1; i <= t; i++) pending.push({a, t:i}); }
+  pending.sort((x, y) => tierInfo(x.a, x.t).level - tierInfo(y.a, y.t).level);
+  const tmp = {...achSeen}; achSeen = Object.fromEntries(ACH.map(a => [a.id, tmp[a.id] || 0]));
+  renderAch();
+  $('#achSheet').scrollTop = 0;
+  playShows(pending);
+}
+$('#bAch').onclick = openAch;
+$('#bAchBack').onclick = () => { $('#achSheet').hidden = true; if (game && game.ended) $('#result').hidden = false; else showMenu(); };
+
+// ---------- Freischalt-Show mit Feuerwerk ----------
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let showSkip = null;
+$('#show').addEventListener('click', () => showSkip && showSkip());
+async function playShows(list){
+  for (const it of list){ await showOne(it.a, it.t); achSeen[it.a.id] = it.t; store.set('achSeen', achSeen); updateItem(it.a); }
+  renderTopRow();
+}
+function updateItem(a){
+  const old = document.querySelector(`.aitem[data-id="${a.id}"]`); if (!old) return;
+  const keepScroll = $('#achSheet').scrollTop;
+  renderAch(); $('#achSheet').scrollTop = keepScroll;
+  const el = document.querySelector(`.aitem[data-id="${a.id}"]`);
+  el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 1400);
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function showOne(a, t){
+  return new Promise(async done => {
+    const ti = tierInfo(a, t), L = ti.level;           // 1 (Bronze) … 5 (Diamant)
+    const sh = $('#show'), hero = sh.querySelector('.hero'), rays = sh.querySelector('.rays'), flash = sh.querySelector('.flash');
+    const slot = document.querySelector(`.aitem[data-id="${a.id}"]`);
+    slot && slot.scrollIntoView({block:'center', behavior: reduce ? 'auto' : 'smooth'});
+    sh.style.setProperty('--tc', ti.c);
+    hero.innerHTML = `${medal(a, t)}<small>ERFOLG FREIGESCHALTET</small><b></b><em>${ti.n}</em><p></p>`;
+    hero.querySelector('b').textContent = a.name; hero.querySelector('p').textContent = a.d(a.goals[t - 1]);
+    sh.hidden = false; sh.querySelector('.veil').style.opacity = 1;
+    let skipped = false; showSkip = () => { skipped = true; };
+    const fw = fireworks(sh.querySelector('canvas'));
+    const big = 1 + L * 0.12;
+    if (reduce){
+      hero.style.transform = 'translate(-50%,-50%) scale(1)';
+      await sleep(1200);
+    } else {
+      rays.style.opacity = L >= 3 ? 0.35 + L * 0.12 : 0;
+      hero.animate([{transform:'translate(-50%,-50%) scale(0) rotate(-20deg)', opacity:0},
+                    {transform:`translate(-50%,-50%) scale(${big + 0.25}) rotate(4deg)`, opacity:1, offset:.6},
+                    {transform:`translate(-50%,-50%) scale(${big})`, opacity:1}], {duration:520 + L * 60, easing:'cubic-bezier(.2,.9,.3,1.3)', fill:'forwards'});
+      if (L >= 4){ flash.animate([{opacity:L === 5 ? .85 : .5},{opacity:0}], {duration:500 + L * 80}); document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
+      // Feuerwerk: mehr, größer und länger je höher die Stufe
+      const bursts = [2, 4, 7, 11, 18][L - 1], hold = 900 + L * 450;
+      const colors = [ti.c, '#ffffff', '#f2c14e', L >= 4 ? '#ff6b9a' : ti.c, L >= 5 ? '#6be3ff' : ti.c];
+      for (let i = 0; i < bursts && !skipped; i++){
+        const W = innerWidth, H = innerHeight;
+        fw.burst(W * (0.15 + Math.random() * 0.7), H * (0.12 + Math.random() * 0.45), 40 + L * 22, colors, 3 + L * 0.9);
+        if (i === 0) fw.burst(W / 2, H * 0.44, 50 + L * 25, colors, 4 + L);
+        await sleep(hold / bursts);
+      }
+      if (!skipped) await sleep(350);
+      // in die Liste reinfliegen
+      if (slot){
+        const m = hero.querySelector('.medal').getBoundingClientRect(), r = slot.querySelector('.medal').getBoundingClientRect();
+        const dx = (r.left + r.width / 2) - (m.left + m.width / 2), dy = (r.top + r.height / 2) - (m.top + m.height / 2);
+        const s = r.width / m.width * big;
+        sh.querySelector('.veil').style.opacity = 0; rays.style.opacity = 0;
+        await hero.animate([{transform:`translate(-50%,-50%) scale(${big})`, opacity:1},
+                            {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${s})`, opacity:.9}],
+                           {duration:520, easing:'cubic-bezier(.6,0,.3,1)', fill:'forwards'}).finished;
+      }
+    }
+    fw.stop(); sh.hidden = true; hero.getAnimations().forEach(x => x.cancel()); hero.style.transform = ''; rays.style.opacity = 0;
+    showSkip = null; done();
+  });
+}
+function fireworks(cv){
+  const ctx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.scale(dpr, dpr);
+  let parts = [], run = true;
+  function frame(){
+    if (!run) return;
+    ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(0, 0, innerWidth, innerHeight);
+    ctx.globalCompositeOperation = 'lighter';
+    parts = parts.filter(p => p.life > 0);
+    for (const p of parts){
+      p.vx *= .985; p.vy = p.vy * .985 + .06; p.x += p.vx; p.y += p.vy; p.life -= p.decay;
+      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1; requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return {
+    burst(x, y, n, colors, power){
+      for (let i = 0; i < n; i++){
+        const ang = Math.random() * Math.PI * 2, sp = power * (0.4 + Math.random() * 0.8);
+        parts.push({x, y, vx:Math.cos(ang) * sp, vy:Math.sin(ang) * sp, life:1, decay:.012 + Math.random() * .012, r:1.2 + Math.random() * 1.8, c:colors[i % colors.length]});
+      }
+    },
+    stop(){ run = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+  };
 }
 
 let toastT;
@@ -575,28 +993,55 @@ function toast(msg, kind, ms=1300){
 function buildRegions(){
   const box = $('#regions'); box.innerHTML = '';
   for (const r of REGIONS){
-    const conf = confidence(settings.mode, r.id);
+    const conf = confidence(settings.cats, r.id);
     const b = document.createElement('button');
     b.className = 'opt reg'; b.dataset.region = r.id;
     b.setAttribute('aria-pressed', r.id === settings.region);
-    b.innerHTML = `<span style="margin:0;color:inherit;font-weight:700;font-size:15px"></span><em>${conf} %</em><small>${poolFor(r.id).length} ${settings.mode === 'capital' ? 'Hauptstädte' : 'Länder'}</small><div class="mini"><i style="width:${conf}%"></i></div>`;
+    b.innerHTML = `<span style="margin:0;color:inherit;font-weight:700;font-size:15px"></span><em>${conf} %</em><small>${poolFor(r.id).length * settings.cats.length} Fragen</small><div class="mini"><i style="width:${conf}%"></i></div>`;
     b.firstChild.textContent = r.name;
     box.append(b);
   }
 }
+const CHECK = '<span class="box"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>';
+function buildCats(){
+  const box = $('#cats'); box.innerHTML = '';
+  for (const [k, cat] of Object.entries(CATS)){
+    const b = document.createElement('button');
+    b.className = 'opt cat'; b.dataset.cat = k;
+    b.setAttribute('aria-pressed', settings.cats.includes(k));
+    b.innerHTML = `${CHECK}<div><div class="n"></div><span class="h"></span></div>`;
+    b.querySelector('.n').textContent = cat.name; b.querySelector('.h').textContent = cat.hint;
+    box.append(b);
+  }
+  for (const name of SOON){
+    const b = document.createElement('button');
+    b.className = 'opt cat soon'; b.disabled = true;
+    b.innerHTML = `${CHECK}<div><div class="n"></div><span>kommt bald</span></div>`;
+    b.querySelector('.n').textContent = name;
+    box.append(b);
+  }
+}
+$('#cats').addEventListener('click', e => {
+  const b = e.target.closest('.cat'); if (!b || b.disabled) return;
+  const k = b.dataset.cat, on = settings.cats.includes(k);
+  if (on && settings.cats.length === 1){ toast('Mindestens eine Kategorie muss an sein', 'bad'); return; }
+  settings.cats = on ? settings.cats.filter(x => x !== k) : Object.keys(CATS).filter(x => x === k || settings.cats.includes(x));
+  store.set('settings', settings); syncMenu();
+});
 function syncMenu(){
+  buildCats();
   document.querySelectorAll('[data-key]').forEach(g => g.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', String(settings[g.dataset.key]) === b.dataset.val)));
   $('#compOpts').hidden = settings.play !== 'comp';
   $('#durOpts').hidden = settings.rule === 'lives';
   buildRegions();
-  const key = [settings.mode, settings.region, settings.play, settings.play === 'comp' ? settings.rule + (settings.rule !== 'lives' ? settings.dur : '') : ''].join('_');
+  const key = bestKey(settings);
   const best = (store.get('best') || {})[key];
   $('#best').textContent = !best ? '' : settings.play === 'comp' ? `Rekord hier: ${best.score} Punkte` : `Bestwert hier: ${best.pct} % in ${fmt(best.secs)}`;
-  const run = store.get('run');
+  const run = loadRun();
   $('#resume').hidden = !run;
   if (run){
     const what = run.play === 'comp' ? `Wettkampf ${RULES[run.rule]} · ${run.score} Punkte` : (run.label || 'Lernen');
-    $('#resumeInfo').textContent = `${MODES[run.mode]} · ${regionById(run.region).name} · ${what} · ${Math.min(run.idx + 1, run.queue.length)} von ${run.queue.length}`;
+    $('#resumeInfo').textContent = `${catName(run.cats)} · ${regionById(run.region).name} · ${what} · ${Math.min(run.idx + 1, run.queue.length)} von ${run.queue.length}`;
   }
   if (ready){ resetStates(poolFor(settings.region)); if (settings.proj === 'flat') fitRegion(settings.region, 400); }
 }
@@ -605,7 +1050,7 @@ let spinOn = false, spinLast = 0;
 function spin(ts){
   if (!spinOn) return;
   if (spinLast && ready && settings.proj !== 'flat' && !map.isMoving()){
-    const c = map.getCenter(); c.lng += (ts - spinLast) * 0.006; map.jumpTo({center: c});
+    const c = map.getCenter(); c.lng += (ts - spinLast) * 0.0018; map.jumpTo({center: c});
   }
   spinLast = ts; requestAnimationFrame(spin);
 }
@@ -613,6 +1058,8 @@ function startSpin(){ if (spinOn) return; spinOn = true; spinLast = 0; requestAn
 function stopSpin(){ spinOn = false; }
 function showMenu(){
   startSpin();
+  $('#achSheet').hidden = true;
+  renderTopRow();
   $('#hud').style.display = 'none'; $('#tools').style.display = 'none'; $('#result').hidden = true;
   $('#menu').hidden = false;
   syncMenu();
@@ -626,20 +1073,21 @@ document.querySelectorAll('[data-key]').forEach(g => g.addEventListener('click',
   syncMenu();
 }));
 $('#regions').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; settings.region = b.dataset.region; store.set('settings', settings); syncMenu(); });
-$('#bStart').onclick = () => { store.del('run'); newGame(poolFor(settings.region)); };
+$('#bStart').onclick = () => { store.del('run'); newGame(questionsFor(settings.cats, settings.region)); };
 $('#bResume').onclick = () => {
-  const run = store.get('run'); if (!run) return;
-  game = run; settings.mode = run.mode; settings.region = run.region; store.set('settings', settings);
+  const run = loadRun(); if (!run) return;
+  game = run; settings.cats = run.cats; settings.region = run.region; store.set('settings', settings);
   if (game.idx >= game.queue.length) return showMenu();
   begin();
 };
 $('#bDiscard').onclick = () => { store.del('run'); syncMenu(); };
-$('#bAgain').onclick = () => newGame(poolFor(settings.region));
+$('#bAgain').onclick = () => newGame(questionsFor(settings.cats, settings.region));
 $('#bRetryMiss').onclick = () => newGame(game.missIds, {label:'Fehler-Runde'});
+$('#bResAch').onclick = openAch;
 $('#bMenu').onclick = () => { game = null; showMenu(); };
 $('#bQuit').onclick = () => { pauseRun(); showMenu(); };
 $('#bFit').onclick = () => game && fitRegion(game.region);
-$('#bView').onclick = () => { settings.view = settings.view === 'sat' ? 'map' : 'sat'; store.set('settings', settings); applyView(); };
+$('#bView').onclick = () => { settings.view = settings.view === 'sat' ? 'map' : 'sat'; if (game && settings.view === 'map') game.satAll = false; store.set('settings', settings); applyView(); };
 $('#bSkip').onclick = () => { if (game && !game.locked && !isComp()) reveal(); };
 $('#bNext').onclick = () => { if (game && !game.ended) advance(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && game && !game.ended) saveRun(); });
@@ -647,7 +1095,7 @@ addEventListener('pagehide', () => { if (game && !game.ended) saveRun(); });
 
 initMap()
   .then(loadCountries)
-  .then(() => { ready = true; $('#loading').remove(); showMenu(); })
+  .then(() => { ready = true; checkAch(false); $('#loading').remove(); showMenu(); })
   .catch(err => { console.error(err); $('#loading').textContent = 'Die Karte konnte nicht geladen werden. Prüfe deine Internetverbindung und lade die Seite neu.'; });
 </script>
 </body>
