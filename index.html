@@ -41,8 +41,19 @@ h1,.big{font-family:"Bricolage Grotesque",Manrope,sans-serif}
 .hearts{display:inline-flex;gap:3px}
 .hearts svg{width:16px;height:16px}
 .time.low{color:var(--bad);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{width:10px;height:10px;border-radius:3px}
 .bar{height:4px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+#choices{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 76px);margin:0 auto;max-width:560px;display:grid;grid-template-columns:1fr 1fr;gap:8px;z-index:15}
+#choices[hidden]{display:none}
+#choices button{min-height:56px;padding:10px 12px;border-radius:14px;background:rgba(19,48,60,.97);border:1px solid var(--line);font-weight:700;font-size:16px;line-height:1.2;box-shadow:0 6px 18px rgba(0,0,0,.3);overflow-wrap:anywhere;hyphens:auto;transition:background .15s,border-color .15s}
+#choices button:active{transform:translateY(1px)}
+#choices button.ok{background:var(--good);border-color:var(--good);color:#06210f}
+#choices button.bad{background:#4a2326;border-color:var(--bad);color:#f3c9c6}
+#choices button:disabled{cursor:default}
+body.choosing #toast{bottom:calc(env(safe-area-inset-bottom) + 220px)}
 #toast{z-index:20;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translate(-50%,8px);opacity:0;background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;transition:opacity .15s,transform .15s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.good{border-color:var(--good)} #toast.bad{border-color:var(--bad)}
@@ -202,8 +213,10 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
   <div class="big" id="pName"></div>
   <div class="meta"><span id="pLeft"></span><span id="pMid"></span><span id="pTime" class="time">0:00</span></div>
   <div class="bar"><i id="pBar"></i></div>
+  <div class="legend" id="pLegend" hidden><span><i style="background:#4f8fe0"></i>nur Land</span><span><i style="background:#a27be6"></i>nur Hauptstadt</span><span><i style="background:var(--good)"></i>beides richtig</span><span><i style="background:var(--close)"></i>eins richtig</span></div>
 </div></div>
 <div id="toast"></div>
+<div id="choices" hidden></div>
 <div id="tools">
   <div>
     <button class="tb" id="bQuit" aria-label="Zum Menü (Runde wird gespeichert)"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Menü</span></button>
@@ -341,7 +354,7 @@ const C = new Map(DATA.map(d => [d[0], {id:d[0], name:d[1], cap:d[2], reg:d[3], 
 const ALIAS = {'Kosovo':'XK','Somaliland':'706','N. Cyprus':'196'};
 const ST = new Map(STD.meta.map(d => [d[0], {id:d[0], name:d[1], cc:d[2], c:[d[3],d[4]], bb:d[5], small: !!d[6] || SMALL_STATES.includes(d[0])}]));
 const getItem = id => C.get(id) || ST.get(id);
-const COL = {good:'#3fae7a', close:'#e3b341', bad:'#e0574f', accent:'#f4c95d', land:'#d9ceb5', off:'#1a313c', ocean:'#0b1d26'};
+const COL = {landDone:'#4f8fe0', capDone:'#a27be6', good:'#3fae7a', close:'#e3b341', bad:'#e0574f', accent:'#f4c95d', land:'#d9ceb5', off:'#1a313c', ocean:'#0b1d26'};
 const RULES = {time:'auf Zeit', lives:'mit 3 Leben', both:'Zeit + Leben'};
 // Kategorien: neue (Flüsse, Gebirge, …) kommen später einfach hier dazu.
 // Jede Frage ist ein Schlüssel "kategorie:land", z. B. "capital:040".
@@ -350,6 +363,11 @@ const CATS = {
   capital: {name:'Hauptstädte', hint:'Tippe das Land zur Stadt', ask:'In welchem Land liegt', q:c => c.cap, right:c => `Richtig: ${c.cap} liegt in ${c.name}`, show:c => `${c.cap} liegt in ${c.name}`, short:c => `${c.cap} liegt in ${c.name}`},
 };
 CATS.state = {name:'Bundesländer', hint:'Bundesländer, Kantone & Bundesstaaten', ask:s => `Wo liegt · ${SC[s.cc].term} ${SC[s.cc].inName}`, q:s => s.name, right:s => `Richtig: ${s.name}`, show:s => `Hier liegt ${s.name}`, short:s => s.name};
+// Umgekehrt: Land blinkt, Antwort aus 4 Knöpfen wählen
+CATS.nameIt = {name:'Land erkennen', hint:'Land blinkt – Namen wählen', choice:true, ask:'Land erkennen', prompt:() => 'Welches Land blinkt?', q:c => c.name, opt:c => c.name,
+  right:c => `Richtig: ${c.name}`, show:c => `Das ist ${c.name}`, short:c => c.name, missLbl:() => 'Land erkennen'};
+CATS.capIt = {name:'Hauptstadt nennen', hint:'Land blinkt – Hauptstadt wählen', choice:true, ask:'Wie heißt die Hauptstadt von', prompt:c => c.name, q:c => c.cap, opt:c => c.cap,
+  right:c => `Richtig: ${c.cap}`, show:c => `Die Hauptstadt von ${c.name} ist ${c.cap}`, short:c => `${c.cap} (${c.name})`, missLbl:c => `Hauptstadt von ${c.name}`};
 const SOON = ['Flüsse', 'Gebirge', 'Sehenswürdigkeiten'];
 const catName = cats => cats.map(k => CATS[k].name).join(' + ');
 const split = key => { const i = key.indexOf(':'); return [key.slice(0, i), key.slice(i + 1)]; };
@@ -444,6 +462,8 @@ async function loadCountries(){
     ['==',['feature-state','g'],1], COL.good,
     ['==',['feature-state','g'],2], COL.close,
     ['==',['feature-state','g'],3], COL.bad,
+    ['==',['feature-state','g'],4], COL.landDone,
+    ['==',['feature-state','g'],5], COL.capDone,
     ['boolean',['feature-state','on'],false], land, off];
   map.addLayer({id:'fill', type:'fill', source:'c', paint:{'fill-color': stateColor(COL.land, COL.off)}});
   map.addLayer({id:'line', type:'line', source:'c', paint:{'line-color': COL.ocean, 'line-width': ['interpolate',['linear'],['zoom'],1,0.5,6,1.4]}});
@@ -464,6 +484,9 @@ async function loadCountries(){
   map.addLayer({id:'sdots', type:'circle', source:'sd', paint:{
     'circle-radius': ['interpolate',['linear'],['zoom'],2,3,6,6,9,8], 'circle-color': stateColor(COL.land, COL.off), 'circle-stroke-width': 1.5,
     'circle-opacity': ['case',['boolean',['feature-state','on'],false],1,0], 'circle-stroke-opacity': ['case',['boolean',['feature-state','on'],false],1,0]}});
+  // Ring um sehr kleine Ziele, damit man sie beim Erkennen sofort findet
+  map.addSource('tgt', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
+  map.addLayer({id:'tgt', type:'circle', source:'tgt', paint:{'circle-radius': 20, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': COL.accent, 'circle-stroke-width': 3}});
   map._stateColor = stateColor;
   applyView();
   map.on('click', onMapClick);
@@ -502,7 +525,7 @@ function resetStates(activeIds){
   const act = new Set(activeIds);
   for (const id of [...C.keys(), ...ST.keys()]) setState(id, {on: act.has(id), g: 0, flash: false, miss: false});
 }
-function hudPad(){ return {top: ($('#hud').offsetHeight || 0) + 16, bottom: 84, left: 16, right: 16}; }
+function hudPad(){ return {top: ($('#hud').offsetHeight || 0) + 16, bottom: $('#choices').hidden ? 84 : 84 + $('#choices').offsetHeight + 16, left: 16, right: 16}; }
 function fitRegion(id, dur=500){
   const parts = regParts(id);
   let box = null;
@@ -531,27 +554,41 @@ function fitGame(dur = 500){
   if (box[1][0] - box[0][0] > 200) return fitRegion('world', dur);
   map.fitBounds(box, {padding: hudPad(), duration: dur});
 }
-function zoomTo(id){
+function zoomTo(id, minSize = 16){
   const c = getItem(id), [w,s,e,n] = c.bb;
   const b = map.getBounds(), z = map.getZoom();
   const p1 = map.project([w,n]), p2 = map.project([e,s]);
   const size = Math.max(Math.abs(p2.x - p1.x), Math.abs(p2.y - p1.y));
   const sc = map.project(c.c), H = innerHeight, W = innerWidth;
-  if (sc.x > 30 && sc.x < W - 30 && sc.y > hudPad().top && sc.y < H - 90 && size > 16) return;
-  map.fitBounds([[w,s],[e,n]], {padding: hudPad(), maxZoom: Math.max(z, ST.has(id) ? 6.5 : 5), duration: 600});
+  const pad = hudPad();
+  if (sc.x > 30 && sc.x < W - 30 && sc.y > pad.top && sc.y < H - pad.bottom && size > minSize) return;
+  // Zoom selbst berechnen und mit Versatz zentrieren (fitBounds mit Padding sitzt auf dem Globus daneben)
+  const my = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / (2 * Math.PI);
+  const dx = Math.max((e - w) / 360, 1e-4), dy = Math.max(my(n) - my(s), 1e-4);
+  const availW = W - pad.left - pad.right, availH = H - pad.top - pad.bottom;
+  let zoom = Math.log2(Math.min(availW / (dx * 512), availH / (dy * 512))) - 0.3;
+  zoom = Math.min(zoom, ST.has(id) ? 6.5 : (minSize > 16 ? 4.5 : 5));
+  zoom = Math.max(zoom, Math.min(z, 2), 1);
+  map.easeTo({center: c.c, zoom, offset: [0, (pad.top - pad.bottom) / 2], duration: 600});
 }
 
 // Blinken
 const pulses = new Map();
+function ring(id){
+  const it = id && getItem(id);
+  const f = it && it.small ? [{type:'Feature', properties:{}, geometry:{type:'Point', coordinates:it.c}}] : [];
+  map.getSource('tgt') && map.getSource('tgt').setData({type:'FeatureCollection', features:f});
+}
 function pulse(id, ms){
   stopPulse(id);
+  ring(id);
   let on = false;
   const t = setInterval(() => { on = !on; setState(id, {flash:on}); }, 380);
   setState(id, {flash:true}); on = true;
   pulses.set(id, t);
   if (ms) setTimeout(() => stopPulse(id), ms);
 }
-function stopPulse(id){ if (pulses.has(id)){ clearInterval(pulses.get(id)); pulses.delete(id); } setState(id, {flash:false}); }
+function stopPulse(id){ ring(null); if (pulses.has(id)){ clearInterval(pulses.get(id)); pulses.delete(id); } setState(id, {flash:false}); }
 function stopAllPulses(){ for (const id of [...pulses.keys()]) stopPulse(id); }
 
 // Antippen: Punkte (Kleinstaaten) gewinnen nur, wenn man wirklich nah dran tippt
@@ -568,7 +605,7 @@ function pickAt(p, dotLayer, fillLayer, prop){
   return hit || null;
 }
 function onMapClick(e){
-  if (!game || game.locked) return;
+  if (!game || game.locked || cur().cat.choice) return;
   if (cur().k === 'state'){
     const id = pickAt(e.point, 'sdots', 'sfill', 'sid');
     if (id) onPick(id); else toast(`Tippe ${SC[cur().c.cc].inName}`, 'bad');
@@ -608,7 +645,8 @@ function begin(){
   $('#menu').hidden = true; $('#result').hidden = true;
   $('#hud').style.display = 'flex'; $('#tools').style.display = 'flex';
   resetStates(game.activeSet);
-  for (const key in game.results) setState(target(key), {g: game.results[key]});
+  for (const key in game.results) setState(target(key), {g: visGrade(split(key)[0], target(key))});
+  $('#pLegend').hidden = !bothCountryCats();
   $('#bSkip').hidden = isComp();
   fitGame(0);
   clearInterval(ticker); ticker = setInterval(tick, 250);
@@ -631,7 +669,8 @@ function ask(){
   const {cat, c} = cur();
   game.tries = 0; game.locked = false;
   $('#pAsk').textContent = typeof cat.ask === 'function' ? cat.ask(c) : cat.ask;
-  $('#pName').textContent = cat.q(c);
+  $('#pName').textContent = cat.prompt ? cat.prompt(c) : cat.q(c);
+  buildChoices();
   const pr = $('#prompt'); pr.classList.remove('pop'); void pr.offsetWidth; pr.classList.add('pop');
   $('#pBar').style.width = (game.idx / game.queue.length * 100) + '%';
   $('#bNext').hidden = true; if (!isComp()) $('#bSkip').hidden = false;
@@ -641,7 +680,7 @@ function renderMeta(){
   $('#pLeft').innerHTML = isComp() ? `<b>${game.score}</b> Punkte` : `${game.idx + 1} / ${game.queue.length}`;
   if (hasLives()) $('#pMid').innerHTML = `<span class="hearts" aria-label="${game.lives} Leben">${[0,1,2].map(i => HEART(i < game.lives)).join('')}</span>`;
   else if (isComp()) $('#pMid').textContent = game.streak > 1 ? `Serie ${game.streak}` : `${game.idx + 1} / ${game.queue.length}`;
-  else { const l = 3 - game.tries; $('#pMid').textContent = game.locked ? 'Aufgelöst' : `${l} ${l === 1 ? 'Versuch' : 'Versuche'}`; }
+  else { const l = maxTries() - game.tries; $('#pMid').textContent = game.locked ? 'Aufgelöst' : `${l} ${l === 1 ? 'Versuch' : 'Versuche'}`; }
 }
 
 function onPick(id){
@@ -671,10 +710,69 @@ function onPick(id){
   toast(`Das ist ${picked}`, 'bad');
   if (game.tries >= 3) reveal(); else { renderMeta(); saveRun(); }
 }
+const maxTries = () => cur().cat.choice ? 2 : 3;
+// Vier Antworten: die richtige + drei aus derselben Region
+function buildChoices(){
+  const q = cur(), box = $('#choices');
+  if (!q.cat.choice){ box.hidden = true; document.body.classList.remove('choosing'); return; }
+  const right = q.cat.opt(q.c);
+  const pool = shuffle([...C.values()].filter(c => c.id !== q.id && (c.inMap || c.small) && q.cat.opt(c) !== right));
+  const same = pool.filter(c => c.reg === q.c.reg), other = pool.filter(c => c.reg !== q.c.reg);
+  const opts = shuffle([right, ...[...same, ...other].slice(0, 3).map(c => q.cat.opt(c))]);
+  box.innerHTML = '';
+  for (const o of opts){
+    const b = document.createElement('button');
+    b.textContent = o; b.dataset.ok = o === right ? '1' : '';
+    b.onclick = () => onChoice(b);
+    box.append(b);
+  }
+  box.hidden = false; document.body.classList.add('choosing');
+  stopAllPulses();
+  pulse(q.id);
+  requestAnimationFrame(() => zoomTo(q.id, 40));
+}
+function showRight(){ for (const b of $('#choices').children){ if (b.dataset.ok) b.classList.add('ok'); b.disabled = true; } }
+function onChoice(b){
+  if (!game || game.locked || b.disabled) return;
+  const q = cur();
+  if (b.dataset.ok){
+    b.classList.add('ok'); showRight();
+    const grade = game.tries === 0 ? 1 : 2;
+    if (isComp()){ game.score++; game.streak++; game.bestStreak = Math.max(game.bestStreak, game.streak); }
+    mark(q.key, grade);
+    toast(q.cat.right(q.c), 'good');
+    game.locked = true;
+    return setTimeout(() => { if (game && !game.ended) advance(); }, 250);
+  }
+  b.classList.add('bad'); b.disabled = true;
+  if (isComp()){
+    game.streak = 0; mark(q.key, 3); showRight(); game.locked = true;
+    toast(q.cat.show(q.c), 'bad', 1500);
+    if (hasLives()){ game.lives--; renderMeta(); if (game.lives <= 0){ saveRun(); setTimeout(() => endGame('lives'), 900); return; } }
+    return setTimeout(() => { if (game && !game.ended) advance(); }, 900);
+  }
+  game.tries++;
+  toast('Leider falsch', 'bad');
+  if (game.tries >= maxTries()) reveal(); else { renderMeta(); saveRun(); }
+}
+// Gemischte Runde mit Ländern UND Hauptstädten: ein Land hat zwei Fragen.
+// Nur eine beantwortet → Blau (Land) bzw. Lila (Hauptstadt).
+// Beide beantwortet → Grün (beide sofort richtig), Rot (beide nicht gewusst), sonst Gelb.
+const bothCountryCats = () => game.cats.includes('country') && game.cats.includes('capital');
+function visGrade(k, id){
+  const r = game.results;
+  if (k === 'state' || !bothCountryCats()) return r[k + ':' + id] || 0;
+  const inQ = game.qset || (game.qset = new Set(game.queue));
+  const hasL = inQ.has('country:' + id), hasC = inQ.has('capital:' + id);
+  const gl = r['country:' + id], gc = r['capital:' + id];
+  if (!(hasL && hasC)) return (hasL ? gl : gc) || 0;
+  if (gl && gc){ if (gl === 1 && gc === 1) return 1; if (gl === 3 && gc === 3) return 3; return 2; }
+  return gl ? 4 : gc ? 5 : 0;
+}
 function mark(key, grade){
   const [k, id] = split(key);
   game.results[key] = grade;
-  setState(id, {g: grade});
+  setState(id, {g: visGrade(k, id)});
   updateMastery(k, id, grade);
   recordAnswer(k, id, grade);
   checkAch(true);
@@ -684,7 +782,8 @@ function reveal(){
   mark(q.key, 3);
   game.locked = true;
   pulse(q.id);
-  zoomTo(q.id);
+  zoomTo(q.id, q.cat.choice ? 40 : 16);
+  if (q.cat.choice) showRight();
   toast(q.cat.show(q.c), 'bad', 2400);
   $('#bNext').hidden = false; $('#bSkip').hidden = true;
   renderMeta(); saveRun();
@@ -692,7 +791,7 @@ function reveal(){
 function advance(){
   const q = cur();
   stopPulse(q.id);
-  setState(q.id, {g: game.results[q.key] || 0});
+  setState(q.id, {g: visGrade(q.k, q.id)});
   game.idx++;
   if (game.idx >= game.queue.length){ saveRun(); return endGame('done'); }
   saveRun();
@@ -701,7 +800,7 @@ function advance(){
 
 function saveRun(){
   if (!game) return;
-  const {activeSet, t0, locked, ...rest} = game;
+  const {activeSet, t0, locked, qset, ...rest} = game;
   store.set('run', Object.assign(rest, {elapsed: elapsed(), when: Date.now()}));
 }
 // Gespeicherte Runde laden (alte Runden aus Version 2 werden umgewandelt)
@@ -717,7 +816,9 @@ function loadRun(){
   }
   return run;
 }
+function hideChoices(){ $('#choices').hidden = true; document.body.classList.remove('choosing'); }
 function pauseRun(){
+  hideChoices();
   if (!game) return;
   if (game.locked && !isComp()) advanceSilently();
   saveRun();
@@ -728,6 +829,7 @@ const bestKey = o => [[...o.cats].sort().join('+'), o.region, o.play, o.play ===
 
 function endGame(reason){
   if (!game) return;
+  hideChoices();
   clearInterval(ticker); stopAllPulses();
   const secs = elapsed();
   store.del('run');
@@ -769,7 +871,7 @@ function endGame(reason){
   for (const mk of misses){
     const [k, id] = split(mk), c = getItem(id), li = document.createElement('li');
     li.append(Object.assign(document.createElement('b'), {textContent: CATS[k].q(c)}));
-    li.append(Object.assign(document.createElement('span'), {textContent: k === 'capital' ? `Hauptstadt von ${c.name}` : k === 'state' ? `${SC[c.cc].term} ${SC[c.cc].inName}` : (game.results[mk] === 2 ? '2./3. Versuch' : 'nicht gewusst')}));
+    li.append(Object.assign(document.createElement('span'), {textContent: CATS[k].missLbl ? CATS[k].missLbl(c) : k === 'capital' ? `Hauptstadt von ${c.name}` : k === 'state' ? `${SC[c.cc].term} ${SC[c.cc].inName}` : (game.results[mk] === 2 ? '2./3. Versuch' : 'nicht gewusst')}));
     ul.append(li);
   }
   $('#bRetryMiss').hidden = !misses.length;
@@ -1160,6 +1262,7 @@ function spin(ts){
 function startSpin(){ if (spinOn) return; spinOn = true; spinLast = 0; requestAnimationFrame(spin); }
 function stopSpin(){ spinOn = false; }
 function showMenu(){
+  hideChoices();
   startSpin();
   $('#achSheet').hidden = true;
   renderTopRow();
