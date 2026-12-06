@@ -46,6 +46,26 @@ h1,.big{font-family:"Bricolage Grotesque",Manrope,sans-serif}
 .legend i{width:10px;height:10px;border-radius:3px}
 .bar{height:4px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.media{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px}
+.media[hidden]{display:none}
+.flag{display:block;height:clamp(72px,11vh,120px);aspect-ratio:4/3;width:auto;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.18);background:#1a313c;object-fit:cover}
+canvas.flag{image-rendering:pixelated}
+.tiles{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);height:clamp(72px,11vh,120px);aspect-ratio:4/3}
+.tiles .flag{position:absolute;inset:0;height:100%}
+.tiles i{position:relative;background:linear-gradient(135deg,#24485a,#183441);border:1px solid #0b1d26;transition:opacity .35s,transform .35s}
+.tiles i.open{opacity:0;transform:scale(.85)}
+.tiles i:nth-of-type(1){border-top-left-radius:6px}.tiles i:nth-of-type(3){border-top-right-radius:6px}.tiles i:nth-of-type(4){border-bottom-left-radius:6px}.tiles i:nth-of-type(6){border-bottom-right-radius:6px}
+.hints{display:flex;flex-direction:column;gap:3px;width:100%;max-width:340px}
+.hints div{display:grid;grid-template-columns:1fr auto 20px;align-items:center;gap:8px;font-size:13px;background:rgba(11,29,38,.6);border-radius:8px;padding:4px 10px;font-variant-numeric:tabular-nums}
+.hints div:nth-child(n+4){display:none}
+.hints b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.hints span{color:var(--ink-2)}
+.arr{width:18px;height:18px;color:var(--accent)}
+.ferr{font-size:13px;color:var(--bad);padding:8px}
+#choices.flags button{padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#choices.flags .flag{height:auto;width:100%;max-height:min(12vh,110px);max-width:150px}
+#choices .cap{font-size:12px;font-weight:600;line-height:1.2}
+#choices .cap:empty{display:none}
 #choices{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 76px);margin:0 auto;max-width:560px;display:grid;grid-template-columns:1fr 1fr;gap:8px;z-index:15}
 #choices[hidden]{display:none}
 #choices button{min-height:56px;padding:10px 12px;border-radius:14px;background:rgba(19,48,60,.97);border:1px solid var(--line);font-weight:700;font-size:16px;line-height:1.2;box-shadow:0 6px 18px rgba(0,0,0,.3);overflow-wrap:anywhere;hyphens:auto;transition:background .15s,border-color .15s}
@@ -86,6 +106,8 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
 .cat[aria-pressed="true"] .box svg{opacity:1}
 .cat.soon{opacity:.5;cursor:default;border-style:dashed}
 .cat.soon .box{border-style:dashed}
+.cgrp{flex:1 1 100%;font-size:12px;font-weight:700;color:var(--ink-2);margin:6px 0 -2px;letter-spacing:.04em;text-transform:uppercase}
+.cgrp:first-child{margin-top:0}
 .selinfo{font-size:13px;color:var(--ink-2);margin:-2px 0 8px;font-variant-numeric:tabular-nums}
 .selinfo b{color:var(--ink)}
 .reg em{white-space:nowrap;font-style:normal;font-weight:700;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
@@ -211,6 +233,7 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
 <div id="hud"><div class="prompt" id="prompt" role="status" aria-live="polite">
   <small id="pAsk">Wo liegt</small>
   <div class="big" id="pName"></div>
+  <div class="media" id="pMedia" hidden></div>
   <div class="meta"><span id="pLeft"></span><span id="pMid"></span><span id="pTime" class="time">0:00</span></div>
   <div class="bar"><i id="pBar"></i></div>
   <div class="legend" id="pLegend" hidden><span><i style="background:#4f8fe0"></i>nur Land</span><span><i style="background:#a27be6"></i>nur Hauptstadt</span><span><i style="background:var(--good)"></i>beides richtig</span><span><i style="background:var(--close)"></i>eins richtig</span></div>
@@ -234,7 +257,7 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
     <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#13303c" stroke="#e3b341" stroke-width="2"/><path d="M20 9c-4.4 0-8 3.4-8 7.8C12 23 20 31 20 31s8-8 8-14.2C28 12.4 24.4 9 20 9z" fill="#e3b341"/><circle cx="20" cy="17" r="3" fill="#13303c"/></svg>
     <h1>Wo liegt?</h1>
   </div>
-  <p class="lead">Ein Name erscheint, du tippst die richtige Stelle auf der Karte an.</p>
+  <p class="lead">Länder, Hauptstädte, Bundesländer und Flaggen – such dir aus, was du üben willst.</p>
   <div class="toprow">
     <button class="pill" id="streakPill" aria-label="Tages-Streak"></button>
     <button class="pill ach" id="bAch"></button>
@@ -362,12 +385,170 @@ const CATS = {
   country: {name:'Länder', hint:'Wo liegt Peru?', ask:'Wo liegt', q:c => c.name, right:c => `Richtig: ${c.name}`, show:c => `Hier liegt ${c.name}`, short:c => c.name},
   capital: {name:'Hauptstädte', hint:'Tippe das Land zur Stadt', ask:'In welchem Land liegt', q:c => c.cap, right:c => `Richtig: ${c.cap} liegt in ${c.name}`, show:c => `${c.cap} liegt in ${c.name}`, short:c => `${c.cap} liegt in ${c.name}`},
 };
-CATS.state = {name:'Bundesländer', hint:'Bundesländer, Kantone & Bundesstaaten', ask:s => `Wo liegt · ${SC[s.cc].term} ${SC[s.cc].inName}`, q:s => s.name, right:s => `Richtig: ${s.name}`, show:s => `Hier liegt ${s.name}`, short:s => s.name};
+CATS.state = {grp:'Bundesländer', name:'Bundesländer', hint:'Bundesländer, Kantone & Bundesstaaten', ask:s => `Wo liegt · ${SC[s.cc].term} ${SC[s.cc].inName}`, q:s => s.name, right:s => `Richtig: ${s.name}`, show:s => `Hier liegt ${s.name}`, short:s => s.name};
 // Umgekehrt: Land blinkt, Antwort aus 4 Knöpfen wählen
 CATS.nameIt = {name:'Land erkennen', hint:'Land blinkt – Namen wählen', choice:true, ask:'Land erkennen', prompt:() => 'Welches Land blinkt?', q:c => c.name, opt:c => c.name,
   right:c => `Richtig: ${c.name}`, show:c => `Das ist ${c.name}`, short:c => c.name, missLbl:() => 'Land erkennen'};
 CATS.capIt = {name:'Hauptstadt nennen', hint:'Land blinkt – Hauptstadt wählen', choice:true, ask:'Wie heißt die Hauptstadt von', prompt:c => c.name, q:c => c.cap, opt:c => c.cap,
   right:c => `Richtig: ${c.cap}`, show:c => `Die Hauptstadt von ${c.name} ist ${c.cap}`, short:c => `${c.cap} (${c.name})`, missLbl:c => `Hauptstadt von ${c.name}`};
+// ---------- Flaggen ----------
+// Flaggen-Grafiken: flag-icons (MIT-Lizenz), geladen über jsDelivr
+const ISO2 = {"100":"bg","104":"mm","108":"bi","112":"by","116":"kh","120":"cm","124":"ca","132":"cv","140":"cf","144":"lk","148":"td","152":"cl","156":"cn","158":"tw","170":"co","174":"km","178":"cg","180":"cd","188":"cr","191":"hr","192":"cu","196":"cy","203":"cz","204":"bj","208":"dk","212":"dm","214":"do","218":"ec","222":"sv","226":"gq","231":"et","232":"er","233":"ee","242":"fj","246":"fi","250":"fr","262":"dj","266":"ga","268":"ge","270":"gm","275":"ps","276":"de","288":"gh","296":"ki","300":"gr","308":"gd","320":"gt","324":"gn","328":"gy","332":"ht","336":"va","340":"hn","348":"hu","352":"is","356":"in","360":"id","364":"ir","368":"iq","372":"ie","376":"il","380":"it","384":"ci","388":"jm","392":"jp","398":"kz","400":"jo","404":"ke","408":"kp","410":"kr","414":"kw","417":"kg","418":"la","422":"lb","426":"ls","428":"lv","430":"lr","434":"ly","438":"li","440":"lt","442":"lu","450":"mg","454":"mw","458":"my","462":"mv","466":"ml","470":"mt","478":"mr","480":"mu","484":"mx","492":"mc","496":"mn","498":"md","499":"me","504":"ma","508":"mz","512":"om","516":"na","520":"nr","524":"np","528":"nl","548":"vu","554":"nz","558":"ni","562":"ne","566":"ng","578":"no","583":"fm","584":"mh","585":"pw","586":"pk","591":"pa","598":"pg","600":"py","604":"pe","608":"ph","616":"pl","620":"pt","624":"gw","626":"tl","634":"qa","642":"ro","643":"ru","646":"rw","659":"kn","662":"lc","670":"vc","674":"sm","678":"st","682":"sa","686":"sn","688":"rs","690":"sc","694":"sl","702":"sg","703":"sk","704":"vn","705":"si","706":"so","710":"za","716":"zw","724":"es","728":"ss","729":"sd","740":"sr","748":"sz","752":"se","756":"ch","760":"sy","762":"tj","764":"th","768":"tg","776":"to","780":"tt","784":"ae","788":"tn","792":"tr","795":"tm","798":"tv","800":"ug","804":"ua","807":"mk","818":"eg","826":"gb","834":"tz","840":"us","854":"bf","858":"uy","860":"uz","862":"ve","882":"ws","887":"ye","894":"zm","004":"af","024":"ao","008":"al","020":"ad","032":"ar","051":"am","028":"ag","036":"au","040":"at","031":"az","056":"be","050":"bd","048":"bh","044":"bs","070":"ba","084":"bz","068":"bo","076":"br","052":"bb","096":"bn","064":"bt","072":"bw","012":"dz","XK":"xk","090":"sb"};
+const FLAG_URL = iso => `https://cdn.jsdelivr.net/npm/flag-icons@7.6.0/flags/4x3/${iso}.svg`;
+const hasFlag = id => !!ISO2[id];
+// Doppelgänger: werden bei „Land → Flagge“ bevorzugt als falsche Antworten genommen
+const LOOKALIKE = [['td','ro','ad','md'],['id','mc','pl','sg'],['ie','ci','it','mx'],['nl','lu','ru','py','hr'],['au','nz','fj','tv'],
+  ['ve','ec','co'],['sn','ml','gn','cm'],['no','is','dk','se','fi'],['sk','si','ru','rs'],['hn','sv','ni','gt'],['jo','ps','sd','ae','kw'],
+  ['eg','iq','sy','ye'],['lt','bo','gh','et'],['ne','in','ie'],['qa','bh'],['tr','tn','dz'],['lr','us','my'],['at','lv','lb','pe'],
+  ['be','de','ug'],['ht','li'],['cu','pr','gr','uy'],['bd','jp','pw','ne'],['ar','sv','ni','gt'],['cz','ph','bs'],['ua','se'],['ml','gn','bo']];
+const ID_BY_ISO = Object.fromEntries(Object.entries(ISO2).map(([id, iso]) => [iso, id]));
+const svgCache = new Map();
+function getSvg(id){
+  const iso = ISO2[id];
+  if (!svgCache.has(iso)) svgCache.set(iso, fetch(FLAG_URL(iso)).then(r => { if (!r.ok) throw new Error('Flagge nicht geladen'); return r.text(); }));
+  return svgCache.get(iso);
+}
+const flagImg = (id, cls = '') => { const i = new Image(); i.className = 'flag ' + cls; i.alt = 'Flagge'; i.src = FLAG_URL(ISO2[id]); i.draggable = false; return i; };
+const km = (a, b) => { const R = 6371, r = Math.PI / 180, dLa = (b[1]-a[1]) * r, dLo = (b[0]-a[0]) * r;
+  const h = Math.sin(dLa/2)**2 + Math.cos(a[1]*r) * Math.cos(b[1]*r) * Math.sin(dLo/2)**2; return Math.round(2 * R * Math.asin(Math.sqrt(h))); };
+const bearing = (a, b) => { const r = Math.PI / 180, y = Math.sin((b[0]-a[0])*r) * Math.cos(b[1]*r);
+  const x = Math.cos(a[1]*r) * Math.sin(b[1]*r) - Math.sin(a[1]*r) * Math.cos(b[1]*r) * Math.cos((b[0]-a[0])*r); return (Math.atan2(y, x) / r + 360) % 360; };
+const ARROW = deg => `<svg class="arr" viewBox="0 0 24 24" style="transform:rotate(${Math.round(deg)}deg)"><path d="M12 3l6 8h-4v10h-4V11H6z" fill="currentColor"/></svg>`;
+
+// Medien-Bereich in der Frage-Leiste (Flagge, Kacheln, Pixel)
+let mediaTimer = null;
+function clearMedia(){ clearInterval(mediaTimer); mediaTimer = null; const m = $('#pMedia'); m.innerHTML = ''; m.hidden = true; }
+
+// Pixel-Flagge: wird Schritt für Schritt schärfer
+const PIX = [3, 4, 6, 8, 11, 15, 20, 28, 40, 60];
+function pixelMedia(q){
+  const m = $('#pMedia'), cv = document.createElement('canvas'); cv.className = 'flag pix';
+  const W = 320, H = 240; cv.width = W; cv.height = H; m.append(cv); m.hidden = false;
+  const ctx = cv.getContext('2d'), small = document.createElement('canvas'), sctx = small.getContext('2d');
+  game.pixLevel = 0;
+  const draw = img => {
+    const lv = game.pixLevel;
+    // am Anfang zusätzlich unscharf und ohne Farbe – die Farben kommen nach und nach
+    cv.style.filter = lv >= PIX.length ? '' : `blur(${Math.max(0, 5 - lv).toFixed(1)}px) grayscale(${Math.max(0, 1 - lv / 5).toFixed(2)})`;
+    if (lv >= PIX.length){ ctx.imageSmoothingEnabled = true; ctx.clearRect(0,0,W,H); ctx.drawImage(img, 0, 0, W, H); return; }
+    const w = PIX[lv], h = Math.max(3, Math.round(w * 0.75));
+    small.width = w; small.height = h; sctx.drawImage(img, 0, 0, w, h);
+    ctx.imageSmoothingEnabled = false; ctx.clearRect(0,0,W,H); ctx.drawImage(small, 0, 0, W, H);
+  };
+  ctx.fillStyle = '#1a313c'; ctx.fillRect(0, 0, W, H);
+  getSvg(q.id).then(svgToImg).then(img => {
+    if (cur().key !== q.key) return;
+    draw(img);
+    mediaTimer = setInterval(() => { if (!game || game.locked || cur().key !== q.key) return; game.pixLevel++; draw(img); if (game.pixLevel >= PIX.length) clearInterval(mediaTimer); }, 900);
+    q.reveal = () => { game.pixLevel = PIX.length; draw(img); };
+  }).catch(() => flagError(m));
+}
+function svgToImg(txt){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(txt); }); }
+function flagError(m){ m.innerHTML = '<div class="ferr">Flagge konnte nicht geladen werden – Internet prüfen</div>'; }
+
+// Kachel-Flagge: 6 Kacheln, jeder Fehltipp deckt eine auf und zeigt Richtung + Entfernung
+function tilesMedia(q){
+  const m = $('#pMedia'); m.hidden = false;
+  const wrap = document.createElement('div'); wrap.className = 'tiles';
+  wrap.append(flagImg(q.id));
+  const order = shuffle([0,1,2,3,4,5]);
+  for (let i = 0; i < 6; i++){ const t = document.createElement('i'); t.style.gridArea = `${1 + (i / 3 | 0)} / ${1 + i % 3}`; t.dataset.n = i; wrap.append(t); }
+  const hints = document.createElement('div'); hints.className = 'hints';
+  m.append(wrap, hints);
+  game.tileOrder = order; openTile(1);
+}
+function openTile(n){
+  const wrap = $('#pMedia .tiles'); if (!wrap) return;
+  const open = game.tileOrder.slice(0, n);
+  wrap.querySelectorAll('i').forEach(t => t.classList.toggle('open', open.includes(+t.dataset.n)));
+}
+function tilesWrong(q, id){
+  openTile(1 + game.tries);
+  const g = getItem(id), d = km(g.c, q.c.c), dir = bearing(g.c, q.c.c);
+  const row = document.createElement('div');
+  row.innerHTML = `<b></b><span>${d.toLocaleString('de-DE')} km</span>${ARROW(dir)}`;
+  row.querySelector('b').textContent = g.name;
+  $('#pMedia .hints').prepend(row);
+}
+
+// Echt oder Fake: aus der echten Flagge drei Fälschungen bauen
+const NAMED = {red:'#ff0000', gray:'#808080', olive:'#808000', gold:'#ffd700', purple:'#800080', white:'#ffffff', black:'#000000', blue:'#0000ff', green:'#008000', yellow:'#ffff00'};
+const hex6 = h => h.length === 4 ? '#' + [...h.slice(1)].map(x => x + x).join('') : h.toLowerCase();
+function toHsl(h){ const n = parseInt(h.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r,g,b), mn = Math.min(r,g,b), l = (mx + mn) / 2; let hh = 0, s = 0;
+  if (mx !== mn){ const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+    hh = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh *= 60; }
+  return [hh, s, l]; }
+function fromHsl([h, s, l]){ h = ((h % 360) + 360) % 360; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))))); return '#' + [f(0), f(8), f(4)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function fakes(txt){
+  let t = txt.replace(/(fill|stroke|stop-color)(=\"|:\s*)(red|gray|olive|gold|purple|white|black|blue|green|yellow)\b/g, (m, a, b, c) => a + b + NAMED[c]);
+  t = t.replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g, h => hex6(h));
+  const cnt = {}; for (const x of t.matchAll(/#[0-9a-f]{6}\b/g)) cnt[x[0]] = (cnt[x[0]] || 0) + 1;
+  const cols = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+  const sub = (from, to) => t.split(from).join(to);
+  const swap = (a, b) => t.split(a).join('§§').split(b).join(a).split('§§').join(b);
+  const wrapT = tr => t.replace(/(<svg[^>]*>)/, `$1<g transform="${tr}">`).replace(/<\/svg>\s*$/, '</g></svg>');
+  const out = [];
+  if (cols.length >= 2) out.push({t: swap(cols[0], cols[1]), why:'Farben vertauscht'});
+  if (cols.length >= 3) out.push({t: swap(cols[1], cols[2]), why:'Farben vertauscht'});
+  for (const c of cols.slice(0, 3)){
+    const [h, s, l] = toHsl(c);
+    if (s > .25) out.push({t: sub(c, fromHsl([h + (h > 180 ? -38 : 38), s, l])), why:'falscher Farbton'});
+    out.push({t: sub(c, fromHsl([h, s, l > .5 ? l - .22 : l + .22])), why:'falsche Helligkeit'});
+  }
+  out.push({t: wrapT('translate(640 0) scale(-1 1)'), why:'gespiegelt'});
+  out.push({t: wrapT('translate(0 480) scale(1 -1)'), why:'auf dem Kopf'});
+  return {real: t, fakes: out};
+}
+async function rasterSig(txt){
+  const img = await svgToImg(txt), cv = document.createElement('canvas'); cv.width = 32; cv.height = 24;
+  const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, 32, 24); return ctx.getImageData(0, 0, 32, 24).data;
+}
+const sigDiff = (a, b) => { let d = 0; for (let i = 0; i < a.length; i += 4) d += Math.abs(a[i]-b[i]) + Math.abs(a[i+1]-b[i+1]) + Math.abs(a[i+2]-b[i+2]); return d / (a.length / 4); };
+async function fakeOptions(q, make){
+  const txt = await getSvg(q.id); const {real, fakes: fs} = fakes(txt);
+  let pick = shuffle(fs);
+  try {   // Fälschungen aussortieren, die vom Original nicht zu unterscheiden sind (z. B. gespiegelte symmetrische Flaggen)
+    const sr = await rasterSig(real), chosen = [], sigs = [];
+    for (const f of pick){
+      const sf = await rasterSig(f.t);
+      if (sigDiff(sr, sf) < 6 || sigs.some(s => sigDiff(s, sf) < 6)) continue;
+      chosen.push(f); sigs.push(sf); if (chosen.length === 3) break;
+    }
+    if (chosen.length === 3) pick = chosen;
+  } catch (e) { pick = [...new Set([...pick.filter(f => f.why !== 'gespiegelt' && f.why !== 'auf dem Kopf'), ...pick])].slice(0, 3); }
+  if (cur().key !== q.key) return;
+  const all = shuffle([{t: real, ok: true}, ...pick.slice(0, 3)]);
+  for (const f of all){
+    const i = new Image(); i.className = 'flag'; i.alt = 'Flagge'; i.draggable = false;
+    i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(f.t);
+    make(i, !!f.ok, f.ok ? 'Echt' : f.why);
+  }
+}
+function flagPickOptions(q, make){
+  const iso = ISO2[q.id], grp = LOOKALIKE.filter(g => g.includes(iso)).flat().filter(x => x !== iso);
+  const look = shuffle([...new Set(grp)]).map(x => ID_BY_ISO[x]).filter(Boolean);
+  const pool = shuffle([...C.values()].filter(c => c.id !== q.id && hasFlag(c.id)));
+  const same = pool.filter(c => c.reg === q.c.reg).map(c => c.id), other = pool.map(c => c.id);
+  const ids = [...new Set([...look, ...same, ...other])].slice(0, 3);
+  for (const id of shuffle([q.id, ...ids])) make(flagImg(id), id === q.id, getItem(id).name);
+}
+
+CATS.flag = {name:'Flagge → Land', hint:'Flagge sehen, Land antippen', grp:'Flaggen', flag:true, ask:'Zu welchem Land gehört diese Flagge?', prompt:() => '',
+  media:q => { const m = $('#pMedia'); m.hidden = false; const i = flagImg(q.id); i.onerror = () => flagError(m); m.append(i); },
+  q:c => c.name, right:c => `Richtig: ${c.name}`, show:c => `Das ist die Flagge von ${c.name}`, short:c => c.name, missLbl:() => 'Flagge → Land'};
+CATS.flagPick = {name:'Land → Flagge', hint:'Land blinkt, richtige Flagge wählen', grp:'Flaggen', flag:true, choice:true, flagOpts:true, ask:'Welche Flagge gehört zu', prompt:c => c.name,
+  options:flagPickOptions, q:c => c.name, right:c => `Richtig: ${c.name}`, show:c => `So sieht die Flagge von ${c.name} aus`, short:c => c.name, missLbl:() => 'Land → Flagge'};
+CATS.flagTiles = {name:'Kachel-Flagge', hint:'Flagge aufdecken, Land antippen', grp:'Flaggen', flag:true, tries:6, compTries:3, ask:'Zu welchem Land gehört diese Flagge?', prompt:() => '',
+  media:tilesMedia, onWrong:tilesWrong, onReveal:() => openTile(6),
+  q:c => c.name, right:c => `Richtig: ${c.name}`, show:c => `Das ist die Flagge von ${c.name}`, short:c => c.name, missLbl:() => 'Kachel-Flagge'};
+CATS.flagPixel = {name:'Pixel-Flagge', hint:'Wird schärfer – je früher, desto mehr Punkte', grp:'Flaggen', flag:true, ask:'Zu welchem Land gehört diese Flagge?', prompt:() => '',
+  media:pixelMedia, onReveal:q => q.reveal && q.reveal(),
+  q:c => c.name, right:c => `Richtig: ${c.name}`, show:c => `Das ist die Flagge von ${c.name}`, short:c => c.name, missLbl:() => 'Pixel-Flagge'};
+CATS.flagFake = {name:'Echt oder Fake', hint:'Nur eine der vier Flaggen ist echt', grp:'Flaggen', flag:true, choice:true, flagOpts:true, ask:'Welche Flagge ist echt?', prompt:c => c.name,
+  options:fakeOptions, q:c => c.name, right:c => `Richtig erkannt: ${c.name}`, show:c => `Das ist die echte Flagge von ${c.name}`, short:c => c.name, missLbl:() => 'Echt oder Fake'};
+
 const SOON = ['Flüsse', 'Gebirge', 'Sehenswürdigkeiten'];
 const catName = cats => cats.map(k => CATS[k].name).join(' + ');
 const split = key => { const i = key.indexOf(':'); return [key.slice(0, i), key.slice(i + 1)]; };
@@ -406,7 +587,7 @@ function updateMastery(mode, id, grade){
 }
 // Fragen einer Kategorie in den gewählten Regionen
 function itemsFor(k, region, sc = settings.stateC){
-  if (k !== 'state') return poolFor(region);
+  if (k !== 'state') return CATS[k] && CATS[k].flag ? poolFor(region).filter(hasFlag) : poolFor(region);
   const parts = regParts(region), all = parts.includes('world');
   return [...ST.values()].filter(s => sc.includes(s.cc) && (all || parts.includes(C.get(SC[s.cc].id).reg))).map(s => s.id);
 }
@@ -669,16 +850,25 @@ function ask(){
   const {cat, c} = cur();
   game.tries = 0; game.locked = false;
   $('#pAsk').textContent = typeof cat.ask === 'function' ? cat.ask(c) : cat.ask;
-  $('#pName').textContent = cat.prompt ? cat.prompt(c) : cat.q(c);
+  const pn = cat.prompt ? cat.prompt(c) : cat.q(c);
+  $('#pName').textContent = pn; $('#pName').hidden = !pn;
+  clearMedia();
+  if (cat.media) cat.media(cur());
   buildChoices();
+  prefetchNext();
   const pr = $('#prompt'); pr.classList.remove('pop'); void pr.offsetWidth; pr.classList.add('pop');
   $('#pBar').style.width = (game.idx / game.queue.length * 100) + '%';
   $('#bNext').hidden = true; if (!isComp()) $('#bSkip').hidden = false;
   renderMeta();
 }
+function prefetchNext(){
+  const nk = game.queue[game.idx + 1]; if (!nk) return;
+  const [k, id] = split(nk); if (CATS[k] && CATS[k].flag && hasFlag(id)) getSvg(id).catch(() => {});
+}
 function renderMeta(){
   $('#pLeft').innerHTML = isComp() ? `<b>${game.score}</b> Punkte` : `${game.idx + 1} / ${game.queue.length}`;
   if (hasLives()) $('#pMid').innerHTML = `<span class="hearts" aria-label="${game.lives} Leben">${[0,1,2].map(i => HEART(i < game.lives)).join('')}</span>`;
+  else if (isComp() && cur().cat.compTries) $('#pMid').textContent = `${cur().cat.compTries - game.tries} Tipps`;
   else if (isComp()) $('#pMid').textContent = game.streak > 1 ? `Serie ${game.streak}` : `${game.idx + 1} / ${game.queue.length}`;
   else { const l = maxTries() - game.tries; $('#pMid').textContent = game.locked ? 'Aufgelöst' : `${l} ${l === 1 ? 'Versuch' : 'Versuche'}`; }
 }
@@ -687,17 +877,24 @@ function onPick(id){
   const q = cur();
   if (id === q.id){
     const grade = game.tries === 0 ? 1 : 2;
-    if (isComp()){ game.score++; game.streak++; game.bestStreak = Math.max(game.bestStreak, game.streak); }
+    let bonus = 0;
+    if (q.k === 'flagPixel') bonus = game.pixLevel < 3 ? 2 : game.pixLevel < 6 ? 1 : 0;   // früh erkannt = Extrapunkte
+    if (isComp()){ game.score += 1 + bonus; game.streak++; game.bestStreak = Math.max(game.bestStreak, game.streak); }
     mark(q.key, grade);
-    toast(q.cat.right(q.c), 'good');
+    toast(q.cat.right(q.c) + (isComp() && bonus ? ` · +${bonus} Bonus` : ''), 'good');
     return advance();
   }
   // falsch
   setState(id, {miss:true}); setTimeout(() => setState(id, {miss:false}), 600);
   const picked = getItem(id).name;
+  if (isComp() && q.cat.compTries && game.tries + 1 < q.cat.compTries){
+    game.tries++; q.cat.onWrong && q.cat.onWrong(q, id);
+    toast(`Das ist ${picked}`, 'bad'); renderMeta(); return;
+  }
   if (isComp()){
     game.streak = 0;
     mark(q.key, 3);
+    q.cat.onReveal && q.cat.onReveal(q);
     pulse(q.id, 1800);
     toast(`Das war ${picked}. ${q.cat.short(q.c)} blinkt jetzt.`, 'bad', 1800);
     if (hasLives()){
@@ -707,31 +904,39 @@ function onPick(id){
     return advance();
   }
   game.tries++;
+  q.cat.onWrong && q.cat.onWrong(q, id);
   toast(`Das ist ${picked}`, 'bad');
-  if (game.tries >= 3) reveal(); else { renderMeta(); saveRun(); }
+  if (game.tries >= maxTries()) reveal(); else { renderMeta(); saveRun(); }
 }
-const maxTries = () => cur().cat.choice ? 2 : 3;
+const maxTries = () => { const c = cur().cat; return c.tries || (c.choice ? 2 : 3); };
 // Vier Antworten: die richtige + drei aus derselben Region
 function buildChoices(){
   const q = cur(), box = $('#choices');
   if (!q.cat.choice){ box.hidden = true; document.body.classList.remove('choosing'); return; }
-  const right = q.cat.opt(q.c);
-  const pool = shuffle([...C.values()].filter(c => c.id !== q.id && (c.inMap || c.small) && q.cat.opt(c) !== right));
-  const same = pool.filter(c => c.reg === q.c.reg), other = pool.filter(c => c.reg !== q.c.reg);
-  const opts = shuffle([right, ...[...same, ...other].slice(0, 3).map(c => q.cat.opt(c))]);
-  box.innerHTML = '';
-  for (const o of opts){
+  box.innerHTML = ''; box.classList.toggle('flags', !!q.cat.flagOpts);
+  const make = (content, ok, caption = '') => {
     const b = document.createElement('button');
-    b.textContent = o; b.dataset.ok = o === right ? '1' : '';
-    b.onclick = () => onChoice(b);
+    if (typeof content === 'string') b.textContent = content; else b.append(content);
+    const cp = document.createElement('span'); cp.className = 'cap'; cp.dataset.t = caption; b.append(cp);
+    b.dataset.ok = ok ? '1' : ''; b.onclick = () => onChoice(b);
     box.append(b);
+  };
+  if (q.cat.options){
+    const r = q.cat.options(q, make);
+    if (r && r.catch) r.catch(() => { box.innerHTML = '<div class="ferr">Flaggen konnten nicht geladen werden – Internet prüfen</div>'; });
+  } else {
+    // Vier Antworten: die richtige + drei aus derselben Region
+    const right = q.cat.opt(q.c);
+    const pool = shuffle([...C.values()].filter(c => c.id !== q.id && (c.inMap || c.small) && q.cat.opt(c) !== right));
+    const same = pool.filter(c => c.reg === q.c.reg), other = pool.filter(c => c.reg !== q.c.reg);
+    for (const o of shuffle([right, ...[...same, ...other].slice(0, 3).map(c => q.cat.opt(c))])) make(o, o === right);
   }
   box.hidden = false; document.body.classList.add('choosing');
   stopAllPulses();
   pulse(q.id);
   requestAnimationFrame(() => zoomTo(q.id, 40));
 }
-function showRight(){ for (const b of $('#choices').children){ if (b.dataset.ok) b.classList.add('ok'); b.disabled = true; } }
+function showRight(){ for (const b of $('#choices').children){ if (b.dataset.ok) b.classList.add('ok'); b.disabled = true; const cp = b.querySelector('.cap'); if (cp) cp.textContent = cp.dataset.t || ''; } }
 function onChoice(b){
   if (!game || game.locked || b.disabled) return;
   const q = cur();
@@ -784,6 +989,7 @@ function reveal(){
   pulse(q.id);
   zoomTo(q.id, q.cat.choice ? 40 : 16);
   if (q.cat.choice) showRight();
+  q.cat.onReveal && q.cat.onReveal(q);
   toast(q.cat.show(q.c), 'bad', 2400);
   $('#bNext').hidden = false; $('#bSkip').hidden = true;
   renderMeta(); saveRun();
@@ -816,7 +1022,7 @@ function loadRun(){
   }
   return run;
 }
-function hideChoices(){ $('#choices').hidden = true; document.body.classList.remove('choosing'); }
+function hideChoices(){ $('#choices').hidden = true; document.body.classList.remove('choosing'); clearMedia(); }
 function pauseRun(){
   hideChoices();
   if (!game) return;
@@ -927,6 +1133,9 @@ const ACH = [
   {id:'caps', g:'Können', name:'Hauptstadt-Profi', icon:'city', unit:' %', goals:[25,50,75,90,100], d:n => `${n} % Sicherheit bei allen Hauptstädten der Welt`, v:() => confidence(['capital'], 'world')},
   {id:'small', g:'Können', name:'Zwergen-Jäger', icon:'dots', goals:[5,10,20,25,SMALL.length], d:n => n === SMALL.length ? `Alle ${n} Kleinstaaten sofort richtig gefunden` : `${n} Kleinstaaten sofort richtig gefunden`, v:() => knownCount(SMALL)},
   {id:'states', g:'Können', name:'Landeskundler', icon:'map', goals:[10,25,50,100,ST.size], d:n => n === ST.size ? `Alle ${n} Bundesländer, Kantone und Bundesstaaten sofort richtig` : `${n} Bundesländer, Kantone oder Bundesstaaten sofort richtig`, v:() => (S.known.state || []).length},
+  {id:'flags', g:'Können', name:'Flaggen-Experte', icon:'flag', goals:[25,50,100,150,Object.keys(ISO2).length], d:n => n === Object.keys(ISO2).length ? `Alle ${n} Flaggen sofort erkannt` : `${n} verschiedene Flaggen sofort erkannt`,
+    v:() => new Set(['flag','flagPick','flagTiles','flagPixel','flagFake'].flatMap(k => S.known[k] || [])).size},
+  {id:'fakes', g:'Können', name:'Fälschungsjäger', icon:'shield', goals:[5,25,50,100,150], d:n => `${n} echte Flaggen zwischen Fälschungen sofort erkannt`, v:() => (S.known.flagFake || []).length},
   {id:'island', g:'Können', name:'Inselkönig', icon:'palm', goals:[5,10,15,20,ISLANDS.length], d:n => n === ISLANDS.length ? `Alle ${n} Inselstaaten in Pazifik und Karibik gefunden` : `${n} Inselstaaten in Pazifik und Karibik gefunden`, v:() => knownCount(ISLANDS)},
   {id:'blitz', g:'Wettkampf', name:'Blitzmerker', icon:'bolt', goals:[10,20,30,40,50], d:n => `${n} Punkte in einer 1-Minuten-Runde`, v:() => S.blitz},
   {id:'flawless', g:'Wettkampf', name:'Unverwundbar', icon:'shield', goals:[1,3,10,25,50], d:n => `${n}× eine Runde mit Leben beenden, ohne eins zu verlieren`, v:() => S.flawless},
@@ -1166,7 +1375,9 @@ function fireworks(cv){
 
 let toastT;
 function toast(msg, kind, ms=1300){
-  const t = $('#toast'); t.textContent = msg; t.className = 'show ' + (kind || '');
+  const t = $('#toast');
+  const ch = $('#choices');
+  t.style.bottom = ch.hidden ? '' : (innerHeight - ch.getBoundingClientRect().top + 10) + 'px'; t.textContent = msg; t.className = 'show ' + (kind || '');
   clearTimeout(toastT); toastT = setTimeout(() => t.className = '', ms);
 }
 
@@ -1186,14 +1397,20 @@ function buildRegions(){
 const CHECK = '<span class="box"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>';
 function buildCats(){
   const box = $('#cats'); box.innerHTML = '';
-  for (const [k, cat] of Object.entries(CATS)){
-    const b = document.createElement('button');
-    b.className = 'opt cat'; b.dataset.cat = k;
-    b.setAttribute('aria-pressed', settings.cats.includes(k));
-    b.innerHTML = `${CHECK}<div><div class="n"></div><span class="h"></span></div>`;
-    b.querySelector('.n').textContent = cat.name; b.querySelector('.h').textContent = cat.hint;
-    box.append(b);
+  const groups = {};
+  for (const [k, cat] of Object.entries(CATS)) (groups[cat.grp || 'Länder & Städte'] = groups[cat.grp || 'Länder & Städte'] || []).push(k);
+  for (const [g, keys] of Object.entries(groups)){
+    box.insertAdjacentHTML('beforeend', `<div class="cgrp">${g}</div>`);
+    for (const k of keys){
+      const cat = CATS[k], b = document.createElement('button');
+      b.className = 'opt cat'; b.dataset.cat = k;
+      b.setAttribute('aria-pressed', settings.cats.includes(k));
+      b.innerHTML = `${CHECK}<div><div class="n"></div><span class="h"></span></div>`;
+      b.querySelector('.n').textContent = cat.name; b.querySelector('.h').textContent = cat.hint;
+      box.append(b);
+    }
   }
+  box.insertAdjacentHTML('beforeend', `<div class="cgrp">Bald</div>`);
   for (const name of SOON){
     const b = document.createElement('button');
     b.className = 'opt cat soon'; b.disabled = true;
