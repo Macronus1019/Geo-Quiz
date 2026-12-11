@@ -236,7 +236,7 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
   <div class="media" id="pMedia" hidden></div>
   <div class="meta"><span id="pLeft"></span><span id="pMid"></span><span id="pTime" class="time">0:00</span></div>
   <div class="bar"><i id="pBar"></i></div>
-  <div class="legend" id="pLegend" hidden><span><i style="background:#4f8fe0"></i>nur Land</span><span><i style="background:#a27be6"></i>nur Hauptstadt</span><span><i style="background:var(--good)"></i>beides richtig</span><span><i style="background:var(--close)"></i>eins richtig</span></div>
+  <div class="legend" id="pLegend" hidden><span><i style="background:#4f8fe0"></i>nur Land</span><span><i style="background:#a27be6"></i>nur Hauptstadt</span><span><i style="background:var(--good)"></i>alles richtig</span><span><i style="background:var(--close)"></i>teils richtig</span></div>
 </div></div>
 <div id="toast"></div>
 <div id="choices" hidden></div>
@@ -827,7 +827,7 @@ function begin(){
   $('#hud').style.display = 'flex'; $('#tools').style.display = 'flex';
   resetStates(game.activeSet);
   for (const key in game.results) setState(target(key), {g: visGrade(split(key)[0], target(key))});
-  $('#pLegend').hidden = !bothCountryCats();
+  $('#pLegend').hidden = !multiRound();
   $('#bSkip').hidden = isComp();
   fitGame(0);
   clearInterval(ticker); ticker = setInterval(tick, 250);
@@ -960,19 +960,25 @@ function onChoice(b){
   toast('Leider falsch', 'bad');
   if (game.tries >= maxTries()) reveal(); else { renderMeta(); saveRun(); }
 }
-// Gemischte Runde mit Ländern UND Hauptstädten: ein Land hat zwei Fragen.
-// Nur eine beantwortet → Blau (Land) bzw. Lila (Hauptstadt).
-// Beide beantwortet → Grün (beide sofort richtig), Rot (beide nicht gewusst), sonst Gelb.
-const bothCountryCats = () => game.cats.includes('country') && game.cats.includes('capital');
+// Mehrere Fragen zum selben Land in einer Runde (z. B. Länder + Hauptstädte, Land erkennen + Hauptstadt nennen, Flaggen …):
+// Solange noch eine offen ist → Blau (Land-/Flaggen-Frage erledigt) bzw. Lila (nur Hauptstadt-Frage erledigt).
+// Alle beantwortet → Grün (alle sofort richtig), Rot (alle nicht gewusst), sonst Gelb.
+const CAP_CATS = ['capital', 'capIt'];
+function keysFor(id){
+  if (!game.qmap){ game.qmap = {}; for (const k of game.queue){ const [c, i] = split(k); if (c !== 'state') (game.qmap[i] = game.qmap[i] || []).push(k); } }
+  return game.qmap[id] || [];
+}
+const multiRound = () => Object.values(keysFor('') && game.qmap).some(v => v.length > 1);
 function visGrade(k, id){
   const r = game.results;
-  if (k === 'state' || !bothCountryCats()) return r[k + ':' + id] || 0;
-  const inQ = game.qset || (game.qset = new Set(game.queue));
-  const hasL = inQ.has('country:' + id), hasC = inQ.has('capital:' + id);
-  const gl = r['country:' + id], gc = r['capital:' + id];
-  if (!(hasL && hasC)) return (hasL ? gl : gc) || 0;
-  if (gl && gc){ if (gl === 1 && gc === 1) return 1; if (gl === 3 && gc === 3) return 3; return 2; }
-  return gl ? 4 : gc ? 5 : 0;
+  if (k === 'state') return r[k + ':' + id] || 0;
+  const keys = keysFor(id);
+  if (keys.length < 2) return r[k + ':' + id] || 0;
+  const done = keys.filter(x => r[x]);
+  if (!done.length) return 0;
+  if (done.length < keys.length) return done.some(x => !CAP_CATS.includes(split(x)[0])) ? 4 : 5;
+  const g = done.map(x => r[x]);
+  return g.every(v => v === 1) ? 1 : g.every(v => v === 3) ? 3 : 2;
 }
 function mark(key, grade){
   const [k, id] = split(key);
@@ -1006,7 +1012,7 @@ function advance(){
 
 function saveRun(){
   if (!game) return;
-  const {activeSet, t0, locked, qset, ...rest} = game;
+  const {activeSet, t0, locked, qset, qmap, ...rest} = game;
   store.set('run', Object.assign(rest, {elapsed: elapsed(), when: Date.now()}));
 }
 // Gespeicherte Runde laden (alte Runden aus Version 2 werden umgewandelt)
