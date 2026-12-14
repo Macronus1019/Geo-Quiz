@@ -106,6 +106,64 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
 .cat[aria-pressed="true"] .box svg{opacity:1}
 .cat.soon{opacity:.5;cursor:default;border-style:dashed}
 .cat.soon .box{border-style:dashed}
+.orow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(227,179,65,.25)}
+.orow:first-child{border-top:0;padding-top:0}
+.orow .t{flex:1;min-width:0;font-size:14px;line-height:1.35}
+.orow .t b{display:block;font-size:15px}
+.orow .t span{color:var(--ink-2)}
+.orow .mini{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:6px}
+.orow .mini i{display:block;height:100%;background:var(--accent)}
+.sbtn{flex:none;height:44px;padding:0 16px;border-radius:12px;font-weight:800;background:var(--accent);color:#1c1405}
+.sbtn.g{background:none;border:1px solid var(--line);color:var(--ink);font-weight:700}
+.sbtn.del{background:none;border:1px solid var(--line);color:var(--ink-2);font-weight:600;padding:0 12px}
+.sbtn.del.armed{border-color:var(--bad);color:var(--bad)}
+.linkbtn{margin-top:8px;font-size:14px;font-weight:700;color:var(--accent);padding:6px 0}
+.hgrp{font-size:13px;font-weight:700;color:var(--ink-2);margin:18px 0 8px;letter-spacing:.03em}
+.hitem{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--ocean);margin-bottom:8px}
+.hitem .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.hitem .top b{font-size:15px}
+.hitem .when{font-size:12px;color:var(--ink-2);white-space:nowrap}
+.hitem p{margin:3px 0 0;font-size:13px;color:var(--ink-2)}
+.hitem .res{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.hitem .res strong{font-family:"Bricolage Grotesque",sans-serif;font-size:24px;font-variant-numeric:tabular-nums}
+.hitem .res span{font-size:13px;color:var(--ink-2)}
+.hitem .mini{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}
+.hitem .mini i{display:block;height:100%;background:var(--accent)}
+.hitem .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.hempty{color:var(--ink-2);font-size:14px;padding:8px 0}
+#menu{background:linear-gradient(180deg,rgba(5,13,18,.2),rgba(5,13,18,.6))}
+#atlas{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);z-index:12}
+#atlas[hidden]{display:none}
+.apanel{pointer-events:auto;background:rgba(14,36,46,.95);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:12px 14px;width:min(560px,100%);margin:0 auto}
+.ahead{display:flex;align-items:center;gap:12px}
+.ahead .at{flex:1;min-width:0}
+.ahead .at b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:22px;font-weight:800;line-height:1.1}
+.ahead .at small{color:var(--ink-2);font-size:13px;font-variant-numeric:tabular-nums}
+.achips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.achips button{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--ocean);font-weight:700;font-size:14px}
+.achips button[aria-pressed="true"]{border-color:var(--accent);background:#2a2a1c;color:var(--accent)}
+.alegend{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--ink-2);flex-wrap:wrap}
+.alegend .grad{flex:1;min-width:80px;height:8px;border-radius:4px;background:linear-gradient(90deg,#d9534f,#e8833a,#e3b341,#9cc25a,#3fae7a)}
+.alegend .never{display:inline-flex;align-items:center;gap:5px;margin-left:6px}
+.alegend .never i{width:10px;height:10px;border-radius:3px;background:var(--land)}
+.abot{display:flex;flex-direction:column;gap:8px;width:min(560px,100%);margin:0 auto}
+.abot .start{pointer-events:auto;margin:0}
+.ainfo{width:100%}
+.ainfo .hint{color:var(--ink-2);font-size:14px;text-align:center;padding:4px 0}
+.ainfo .ih{display:flex;align-items:center;gap:12px}
+.ainfo .ih .flag{height:44px}
+.ainfo .ih b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:22px;font-weight:800;line-height:1.1}
+.ainfo .ih small{color:var(--ink-2);font-size:13px}
+.ainfo .rows{display:grid;gap:6px;margin-top:10px}
+.ainfo .r{display:grid;grid-template-columns:110px 1fr auto;align-items:center;gap:10px;font-size:14px}
+.ainfo .r .bar2{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.ainfo .r .bar2 i{display:block;height:100%}
+.ainfo .r span{color:var(--ink-2);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stepper{display:flex;align-items:center;gap:10px;margin-top:8px}
+.stepper button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--ocean);display:grid;place-items:center}
+.stepper button svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
+.stepper button:disabled{opacity:.35}
+.stepper output{min-width:96px;text-align:center;font-family:"Bricolage Grotesque",sans-serif;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
 .cgrp{flex:1 1 100%;font-size:12px;font-weight:700;color:var(--ink-2);margin:6px 0 -2px;letter-spacing:.04em;text-transform:uppercase}
 .cgrp:first-child{margin-top:0}
 .selinfo{font-size:13px;color:var(--ink-2);margin:-2px 0 8px;font-variant-numeric:tabular-nums}
@@ -261,14 +319,13 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
   <div class="toprow">
     <button class="pill" id="streakPill" aria-label="Tages-Streak"></button>
     <button class="pill ach" id="bAch"></button>
+    <button class="pill" id="bHist"></button>
+    <button class="pill" id="bAtlas"></button>
   </div>
 
   <div class="resume" id="resume" hidden>
-    <p><b>Angefangene Runde</b><span id="resumeInfo"></span></p>
-    <div class="row">
-      <button class="start" id="bResume">Weitermachen</button>
-      <button class="ghost" id="bDiscard">Neue Runde</button>
-    </div>
+    <p><b id="openTitle">Offene Runden</b></p>
+    <div id="openList"></div>
   </div>
 
   <div class="lbl">Kategorien <span style="font-weight:400">· mehrere antippen zum Mischen</span></div>
@@ -286,13 +343,26 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
   <div class="seg" data-key="play">
     <button class="opt" data-val="learn">Lernen<span>3 Versuche, ohne Druck</span></button>
     <button class="opt" data-val="comp">Wettkampf<span>Ein Versuch, Punkte sammeln</span></button>
+    <button class="opt" data-val="weak">Schwächen<span>Deine 20 unsichersten Fragen</span></button>
   </div>
   <div id="compOpts">
     <div class="lbl">Wettkampf-Regeln</div>
     <div class="seg" data-key="rule">
       <button class="opt" data-val="time">Auf Zeit<span>So viele wie möglich</span></button>
-      <button class="opt" data-val="lives">Mit 3 Leben<span>Bis die Leben weg sind</span></button>
+      <button class="opt" data-val="lives">Mit Leben<span>Bis die Leben weg sind</span></button>
       <button class="opt" data-val="both">Zeit + Leben<span>Beides zusammen</span></button>
+    </div>
+    <div id="livesOpts">
+      <div class="lbl">Leben</div>
+      <div class="chips" data-key="livesMode">
+        <button class="opt" data-val="std">3 Leben</button>
+        <button class="opt" data-val="custom">Eigene</button>
+      </div>
+      <div class="stepper" id="livesStep" hidden>
+        <button data-d="-1" aria-label="Ein Leben weniger"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <output id="livesVal"></output>
+        <button data-d="1" aria-label="Ein Leben mehr"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
     </div>
     <div id="durOpts">
       <div class="lbl">Zeit</div>
@@ -300,6 +370,12 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
         <button class="opt" data-val="60">1 Minute</button>
         <button class="opt" data-val="120">2 Minuten</button>
         <button class="opt" data-val="300">5 Minuten</button>
+        <button class="opt" data-val="custom">Eigene</button>
+      </div>
+      <div class="stepper" id="durStep" hidden>
+        <button data-d="-30" aria-label="30 Sekunden weniger"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <output id="durVal"></output>
+        <button data-d="30" aria-label="30 Sekunden mehr"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
     </div>
   </div>
@@ -349,6 +425,27 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
   </div>
   <div id="aGroups"></div>
 </div></section>
+<section class="sheet" id="histSheet" hidden><div class="card">
+  <div class="achhead">
+    <button class="back" id="bHistBack"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Zurück</button>
+    <h2>Verlauf</h2>
+  </div>
+  <div id="histBody"></div>
+</div></section>
+<div id="atlas" hidden>
+  <div class="apanel atop">
+    <div class="ahead">
+      <button class="back" id="bAtlasBack"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Zurück</button>
+      <div class="at"><b>Deine Weltkarte</b><small id="aSum"></small></div>
+    </div>
+    <div class="achips" id="atGroups"></div>
+    <div class="alegend"><span>unsicher</span><i class="grad"></i><span>sicher</span><span class="never"><i></i>noch nie gefragt</span></div>
+  </div>
+  <div class="abot">
+    <div class="apanel ainfo" id="aInfo"></div>
+    <button class="start" id="bWeak"></button>
+  </div>
+</div>
 <div id="achBanner" role="status" aria-live="polite"></div>
 <div id="show" hidden><div class="veil"></div><div class="rays"></div><canvas></canvas><div class="hero"></div><div class="flash"></div><div class="skip">Tippen zum Überspringen</div></div>
 
@@ -378,7 +475,10 @@ const ALIAS = {'Kosovo':'XK','Somaliland':'706','N. Cyprus':'196'};
 const ST = new Map(STD.meta.map(d => [d[0], {id:d[0], name:d[1], cc:d[2], c:[d[3],d[4]], bb:d[5], small: !!d[6] || SMALL_STATES.includes(d[0])}]));
 const getItem = id => C.get(id) || ST.get(id);
 const COL = {landDone:'#4f8fe0', capDone:'#a27be6', good:'#3fae7a', close:'#e3b341', bad:'#e0574f', accent:'#f4c95d', land:'#d9ceb5', off:'#1a313c', ocean:'#0b1d26'};
-const RULES = {time:'auf Zeit', lives:'mit 3 Leben', both:'Zeit + Leben'};
+const RULES = {time:'auf Zeit', lives:'mit Leben', both:'Zeit + Leben'};
+const fmtDur = s => s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} Min.` : `${s / 60} Min.`;
+// Beschreibung der Wettkampf-Regeln einer Runde, z. B. „Zeit + Leben (2 Min., 5 Leben)“
+const ruleText = o => o.rule === 'time' ? `auf Zeit (${fmtDur(o.dur)})` : o.rule === 'lives' ? `mit ${o.maxLives || 3} Leben` : `${fmtDur(o.dur)} + ${o.maxLives || 3} Leben`;
 // Kategorien: neue (Flüsse, Gebirge, …) kommen später einfach hier dazu.
 // Jede Frage ist ein Schlüssel "kategorie:land", z. B. "capital:040".
 const CATS = {
@@ -568,7 +668,7 @@ const regName = key => regParts(key).map(id => regionById(id).name).join(' + ');
 const regKey = ids => { const set = new Set(ids); return set.has('world') || !set.size ? 'world' : REGIONS.filter(r => set.has(r.id)).map(r => r.id).join('+'); };
 const HEART = on => `<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z" fill="${on ? COL.bad : 'none'}" stroke="${on ? COL.bad : '#5b7480'}" stroke-width="2"/></svg>`;
 
-let settings = Object.assign({cats:['country'], stateC:Object.keys(SC), region:'world', play:'learn', rule:'time', dur:120, view:'map', proj:'globe'}, store.get('settings') || {});
+let settings = Object.assign({livesMode:'std', customLives:5, customDur:180, cats:['country'], stateC:Object.keys(SC), region:'world', play:'learn', rule:'time', dur:120, view:'map', proj:'globe'}, store.get('settings') || {});
 
 { const saved = store.get('settings') || {}; if (!Array.isArray(saved.cats) && CATS[saved.mode]) settings.cats = [saved.mode]; }
 if (!Array.isArray(settings.cats)) settings.cats = ['country'];
@@ -645,6 +745,7 @@ async function loadCountries(){
     ['==',['feature-state','g'],3], COL.bad,
     ['==',['feature-state','g'],4], COL.landDone,
     ['==',['feature-state','g'],5], COL.capDone,
+    ['>=',['coalesce',['feature-state','conf'],-1],0], ['interpolate',['linear'],['coalesce',['feature-state','conf'],0], 0,'#d9534f', 1,'#e8833a', 2,'#e3b341', 3,'#9cc25a', 4,'#3fae7a'],
     ['boolean',['feature-state','on'],false], land, off];
   map.addLayer({id:'fill', type:'fill', source:'c', paint:{'fill-color': stateColor(COL.land, COL.off)}});
   map.addLayer({id:'line', type:'line', source:'c', paint:{'line-color': COL.ocean, 'line-width': ['interpolate',['linear'],['zoom'],1,0.5,6,1.4]}});
@@ -679,12 +780,13 @@ function applyView(){
   map.setPaintProperty('fill', 'fill-color', map._stateColor(sat ? '#ffffff' : COL.land, sat ? '#04121a' : COL.off));
   map.setPaintProperty('fill', 'fill-opacity', sat ? ['case',
       ['any',['boolean',['feature-state','flash'],false],['boolean',['feature-state','miss'],false],['>',['coalesce',['feature-state','g'],0],0]], 0.62,
+      ['>=',['coalesce',['feature-state','conf'],-1],0], 0.55,
       ['boolean',['feature-state','on'],false], 0.02, 0.5] : 1);
   map.setPaintProperty('line', 'line-color', sat ? 'rgba(255,255,255,.75)' : COL.ocean);
   map.setPaintProperty('dots', 'circle-stroke-color', sat ? '#ffffff' : COL.ocean);
   const answered = ['any',['boolean',['feature-state','flash'],false],['boolean',['feature-state','miss'],false],['>',['coalesce',['feature-state','g'],0],0]];
   map.setPaintProperty('sfill', 'fill-color', map._stateColor(sat ? '#ffffff' : COL.land, COL.off));
-  map.setPaintProperty('sfill', 'fill-opacity', ['case', answered, sat ? 0.62 : 1, 0.01]);
+  map.setPaintProperty('sfill', 'fill-opacity', ['case', answered, sat ? 0.62 : 1, ['>=',['coalesce',['feature-state','conf'],-1],0], sat ? 0.55 : 0.95, ['boolean',['feature-state','atl'],false], sat ? 0.02 : 0.95, 0.01]);
   map.setPaintProperty('sline', 'line-color', sat ? 'rgba(255,255,255,.55)' : '#8f826a');
   map.setPaintProperty('sdots', 'circle-color', map._stateColor(sat ? '#ffffff' : COL.land, COL.off));
   map.setPaintProperty('sdots', 'circle-stroke-color', sat ? '#ffffff' : COL.ocean);
@@ -704,7 +806,7 @@ function setState(id, st){
 function resetStates(activeIds){
   stopAllPulses();
   const act = new Set(activeIds);
-  for (const id of [...C.keys(), ...ST.keys()]) setState(id, {on: act.has(id), g: 0, flash: false, miss: false});
+  for (const id of [...C.keys(), ...ST.keys()]) setState(id, {on: act.has(id), g: 0, flash: false, miss: false, conf: -1, atl: false});
 }
 function hudPad(){ return {top: ($('#hud').offsetHeight || 0) + 16, bottom: $('#choices').hidden ? 84 : 84 + $('#choices').offsetHeight + 16, left: 16, right: 16}; }
 function fitRegion(id, dur=500){
@@ -786,6 +888,7 @@ function pickAt(p, dotLayer, fillLayer, prop){
   return hit || null;
 }
 function onMapClick(e){
+  if (atlasOpen) return atlasPick(e.point);
   if (!game || game.locked || cur().cat.choice) return;
   if (cur().k === 'state'){
     const id = pickAt(e.point, 'sdots', 'sfill', 'sid');
@@ -808,13 +911,16 @@ const isComp = () => game.play === 'comp';
 const hasTime = () => isComp() && game.rule !== 'lives';
 const hasLives = () => isComp() && game.rule !== 'time';
 
+const effDur = () => settings.dur === 'custom' ? settings.customDur : +settings.dur;
+const effLives = () => settings.livesMode === 'custom' ? settings.customLives : 3;
 function newGame(keys, opts = {}){
   stopAllPulses();
   const play = opts.label ? 'learn' : settings.play;
   game = {
-    cats: [...settings.cats], region: settings.region, play, rule: settings.rule, dur: +settings.dur,
-    queue: shuffle([...keys]), idx: 0, tries: 0, results: {}, elapsed: 0, lives: 3, score: 0, streak: 0, bestStreak: 0,
-    label: opts.label || '', conf0: confidence(settings.cats, settings.region), satAll: settings.view === 'sat', stateC: [...settings.stateC]
+    rid: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), created: Date.now(),
+    cats: [...(opts.cats || settings.cats)], region: opts.region || settings.region, play, rule: settings.rule, dur: effDur(), maxLives: effLives(),
+    queue: shuffle([...keys]), idx: 0, tries: 0, results: {}, elapsed: 0, lives: effLives(), score: 0, streak: 0, bestStreak: 0,
+    label: opts.label || '', conf0: confidence(opts.cats || settings.cats, opts.region || settings.region), satAll: settings.view === 'sat', stateC: [...settings.stateC]
   };
   begin();
 }
@@ -866,8 +972,11 @@ function prefetchNext(){
   const [k, id] = split(nk); if (CATS[k] && CATS[k].flag && hasFlag(id)) getSvg(id).catch(() => {});
 }
 function renderMeta(){
-  $('#pLeft').innerHTML = isComp() ? `<b>${game.score}</b> Punkte` : `${game.idx + 1} / ${game.queue.length}`;
-  if (hasLives()) $('#pMid').innerHTML = `<span class="hearts" aria-label="${game.lives} Leben">${[0,1,2].map(i => HEART(i < game.lives)).join('')}</span>`;
+  $('#pLeft').innerHTML = isComp() ? `<b>${game.score}</b> ${game.score === 1 ? 'Punkt' : 'Punkte'}` : `${game.idx + 1} / ${game.queue.length}`;
+  const mx = game.maxLives || 3;
+  if (hasLives()) $('#pMid').innerHTML = mx <= 6
+    ? `<span class="hearts" aria-label="${game.lives} von ${mx} Leben">${Array.from({length: mx}, (_, i) => HEART(i < game.lives)).join('')}</span>`
+    : `<span class="hearts" aria-label="${game.lives} von ${mx} Leben">${HEART(true)}</span> <b>${game.lives}</b> / ${mx}`;
   else if (isComp() && cur().cat.compTries) $('#pMid').textContent = `${cur().cat.compTries - game.tries} Tipps`;
   else if (isComp()) $('#pMid').textContent = game.streak > 1 ? `Serie ${game.streak}` : `${game.idx + 1} / ${game.queue.length}`;
   else { const l = maxTries() - game.tries; $('#pMid').textContent = game.locked ? 'Aufgelöst' : `${l} ${l === 1 ? 'Versuch' : 'Versuche'}`; }
@@ -1010,15 +1119,8 @@ function advance(){
   ask();
 }
 
-function saveRun(){
-  if (!game) return;
-  const {activeSet, t0, locked, qset, qmap, ...rest} = game;
-  store.set('run', Object.assign(rest, {elapsed: elapsed(), when: Date.now()}));
-}
-// Gespeicherte Runde laden (alte Runden aus Version 2 werden umgewandelt)
-function loadRun(){
-  const run = store.get('run');
-  if (!run || !Array.isArray(run.queue)) return null;
+// ---------- Runden-Verlauf: mehrere offene Runden + beendete Runden ----------
+function migrateRun(run){
   if (!run.cats){
     const m = CATS[run.mode] ? run.mode : 'country';
     run.cats = [m];
@@ -1026,8 +1128,227 @@ function loadRun(){
     const r = {}; for (const id in run.results) r[m + ':' + id] = run.results[id]; run.results = r;
     delete run.mode;
   }
+  run.rid = run.rid || 'r' + (run.when || Date.now()).toString(36);
+  run.created = run.created || run.when || Date.now();
   return run;
 }
+function getRuns(){
+  let runs = store.get('runs'); if (!Array.isArray(runs)) runs = [];
+  const old = store.get('run');   // eine einzelne gespeicherte Runde aus älteren Versionen übernehmen
+  if (old && Array.isArray(old.queue)){ runs.unshift({...migrateRun(old), status:'open'}); store.del('run'); store.set('runs', runs); }
+  return runs;
+}
+function putRun(entry){
+  const runs = getRuns().filter(r => r.rid !== entry.rid);
+  runs.unshift(entry);
+  // höchstens 20 offene und 40 beendete Runden aufheben
+  let o = 0, d = 0;
+  store.set('runs', runs.filter(r => r.status === 'open' ? ++o <= 20 : ++d <= 40));
+}
+function delRun(rid){ store.set('runs', getRuns().filter(r => r.rid !== rid)); }
+const openRuns = () => getRuns().filter(r => r.status === 'open' && r.idx < r.queue.length);
+function saveRun(){
+  if (!game || game.ended) return;
+  const {activeSet, t0, locked, qset, qmap, ...rest} = game;
+  putRun(Object.assign(rest, {status:'open', elapsed: elapsed(), when: Date.now()}));
+}
+function resumeRun(rid){
+  const run = getRuns().find(r => r.rid === rid && r.status === 'open'); if (!run) return;
+  game = migrateRun(run); delete game.status;
+  settings.cats = run.cats; settings.region = run.region; store.set('settings', settings);
+  $('#histSheet').hidden = true;
+  if (game.idx >= game.queue.length){ game = null; return showMenu(); }
+  begin();
+}
+function replayRun(r){
+  settings.cats = r.cats.filter(k => CATS[k]); settings.region = r.region; settings.play = r.play || 'learn';
+  if (r.stateC) settings.stateC = r.stateC;
+  if (r.play === 'comp'){
+    settings.rule = r.rule;
+    if ([60, 120, 300].includes(r.dur)) settings.dur = r.dur; else { settings.dur = 'custom'; settings.customDur = r.dur || 180; }
+    if ((r.maxLives || 3) === 3) settings.livesMode = 'std'; else { settings.livesMode = 'custom'; settings.customLives = r.maxLives; }
+  }
+  store.set('settings', settings);
+  $('#histSheet').hidden = true;
+  if (r.label === 'Schwächen-Training'){ const w = weakKeys(settings.cats, settings.region); return w.length ? newGame(w, {label:'Schwächen-Training'}) : showMenu(); }
+  const qs = questionsFor(settings.cats, settings.region); if (!qs.length) return showMenu();
+  newGame(qs);
+}
+const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+function fmtWhen(ts){
+  const d = new Date(ts), hm = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  if (dayStr(d) === dayStr()) return `heute, ${hm}`;
+  if (dayStr(d) === yesterday()) return `gestern, ${hm}`;
+  return `${WD[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}., ${hm}`;
+}
+const runTitle = r => `${catName(r.cats.filter(k => CATS[k]))} · ${regName(r.region)}`;
+const runMode = r => r.play === 'comp' ? 'Wettkampf ' + ruleText(r) : (r.label || 'Lernen');
+function renderOpenBox(){
+  const list = openRuns(), box = $('#openList');
+  $('#resume').hidden = !list.length;
+  $('#openTitle').textContent = list.length === 1 ? 'Offene Runde' : `${list.length} offene Runden`;
+  box.innerHTML = '';
+  for (const r of list.slice(0, 3)){
+    const row = document.createElement('div'); row.className = 'orow';
+    const pct = Math.round(r.idx / r.queue.length * 100);
+    row.innerHTML = `<div class="t"><b></b><span></span><div class="mini"><i style="width:${pct}%"></i></div></div><button class="sbtn">Weiter</button>`;
+    row.querySelector('b').textContent = runTitle(r);
+    row.querySelector('span').textContent = `${runMode(r)} · ${r.idx} von ${r.queue.length}${r.play === 'comp' ? ` · ${r.score} ${r.score === 1 ? 'Punkt' : 'Punkte'}` : ''} · ${fmtWhen(r.when)}`;
+    row.querySelector('button').onclick = () => resumeRun(r.rid);
+    box.append(row);
+  }
+  if (list.length > 3) box.insertAdjacentHTML('beforeend', `<button class="linkbtn" data-hist>Alle ${list.length} offenen Runden im Verlauf</button>`);
+  const lb = box.querySelector('[data-hist]'); if (lb) lb.onclick = openHist;
+}
+function openHist(){
+  $('#menu').hidden = true; $('#result').hidden = true; $('#histSheet').hidden = false;
+  renderHist(); $('#histSheet').scrollTop = 0;
+}
+function renderHist(){
+  const runs = getRuns(), body = $('#histBody'); body.innerHTML = '';
+  const open = runs.filter(r => r.status === 'open' && r.idx < r.queue.length), done = runs.filter(r => r.status === 'done');
+  const section = (title, items, fn, empty) => {
+    body.insertAdjacentHTML('beforeend', `<div class="hgrp">${title}</div>`);
+    if (!items.length) body.insertAdjacentHTML('beforeend', `<div class="hempty">${empty}</div>`);
+    items.forEach(r => body.append(fn(r)));
+  };
+  section(`Offen (${open.length})`, open, r => {
+    const el = document.createElement('div'); el.className = 'hitem';
+    const pct = Math.round(r.idx / r.queue.length * 100);
+    el.innerHTML = `<div class="top"><b></b><span class="when">${fmtWhen(r.when)}</span></div><p></p>
+      <div class="res"><strong>${r.idx} / ${r.queue.length}</strong><span>${r.play === 'comp' ? `${r.score} ${r.score === 1 ? 'Punkt' : 'Punkte'} · ` : ''}${pct} % geschafft</span></div>
+      <div class="mini"><i style="width:${pct}%"></i></div>
+      <div class="acts"><button class="sbtn">Weiterspielen</button><button class="sbtn del">Löschen</button></div>`;
+    el.querySelector('b').textContent = runTitle(r); el.querySelector('p').textContent = runMode(r);
+    el.querySelector('.sbtn').onclick = () => resumeRun(r.rid);
+    const del = el.querySelector('.del');
+    del.onclick = () => {   // zweimal tippen zum Löschen
+      if (!del.classList.contains('armed')){ del.classList.add('armed'); del.textContent = 'Wirklich löschen?'; setTimeout(() => { del.classList.remove('armed'); del.textContent = 'Löschen'; }, 3000); return; }
+      delRun(r.rid); renderHist(); renderTopRow();
+    };
+    return el;
+  }, 'Keine offenen Runden. Wenn du eine Runde über „Menü“ verlässt, landet sie hier.');
+  section(`Beendet (${done.length})`, done, r => {
+    const el = document.createElement('div'); el.className = 'hitem';
+    const sm = r.sum || {};
+    el.innerHTML = `<div class="top"><b></b><span class="when">${fmtWhen(r.when)}</span></div><p></p>
+      <div class="res"><strong></strong><span></span></div>
+      <div class="acts"><button class="sbtn g">Nochmal spielen</button></div>`;
+    el.querySelector('b').textContent = runTitle(r); el.querySelector('p').textContent = runMode(r);
+    el.querySelector('strong').textContent = sm.big || '';
+    el.querySelector('.res span').textContent = `${sm.sub || ''}${sm.answered != null ? ` · ${sm.answered} Fragen · ${fmt(sm.secs || 0)}` : ''}`;
+    el.querySelector('.sbtn').onclick = () => replayRun(r);
+    return el;
+  }, 'Noch keine beendeten Runden.');
+}
+
+// ---------- Sicherheits-Weltkarte ----------
+// Farbe je Land: Durchschnitt der Sicherheitsstufen (0–4) aller gewählten Kategorien; noch nie gefragt = neutral
+const ATLAS_GROUPS = [
+  {id:'country', name:'Länder', cats:['country','nameIt'], main:'country'},
+  {id:'capital', name:'Hauptstädte', cats:['capital','capIt'], main:'capital'},
+  {id:'flags', name:'Flaggen', cats:['flag','flagPick','flagTiles','flagPixel','flagFake'], main:'flag'},
+  {id:'state', name:'Bundesländer', cats:['state'], main:'state'}];
+const CONF_C = ['#d9534f','#e8833a','#e3b341','#9cc25a','#3fae7a'];
+const confColor = v => CONF_C[Math.max(0, Math.min(4, Math.round(v)))];
+function levelOf(cats, id){ let sum = 0, n = 0; for (const k of cats){ const v = (mastery[k] || {})[id]; if (v != null){ sum += v; n++; } } return n ? sum / n : -1; }
+function paintConf(cats, only){
+  if (!ready) return;
+  const cc = cats.filter(k => k !== 'state'), sc = cats.includes('state') ? ['state'] : [];
+  for (const id of C.keys()) setState(id, {conf: cc.length && (!only || only.has(id)) ? levelOf(cc, id) : -1});
+  // noch nie gefragte Bundesländer neutral zeigen statt der Landesfarbe darunter
+  for (const id of ST.keys()){ const on = sc.length && (!only || only.has(id)); setState(id, {conf: on ? levelOf(sc, id) : -1, atl: !!on}); }
+}
+// Schwächen-Training: zuerst Falsches (Stufe 0), dann noch nie Gefragtes, dann wackelige Stufen
+function weakKeys(cats, region, n = 20){
+  return questionsFor(cats, region).map(k => { const [c, id] = split(k); const v = (mastery[c] || {})[id]; return {k, s: v == null ? 0.5 : v, r: Math.random()}; })
+    .sort((a, b) => a.s - b.s || a.r - b.r).slice(0, n).map(x => x.k);
+}
+let atlasOpen = false, atlasSel = null;
+const atlasCats = () => ATLAS_GROUPS.filter(g => atlasSel.has(g.id)).flatMap(g => g.cats);
+function openAtlas(){
+  if (!ready) return;
+  if (!atlasSel){
+    atlasSel = new Set(ATLAS_GROUPS.filter(g => g.cats.some(k => settings.cats.includes(k))).map(g => g.id));
+    if (!atlasSel.size) atlasSel.add('country');
+  }
+  atlasOpen = true; stopSpin();
+  $('#menu').hidden = true; $('#atlas').hidden = false;
+  renderAtlas(); atlasInfo(null);
+  fitRegion('world', 600);
+}
+function closeAtlas(){ atlasOpen = false; $('#atlas').hidden = true; ring(null); showMenu(); }
+function renderAtlas(){
+  const cats = atlasCats(), hasState = atlasSel.has('state');
+  const ids = [...C.keys()].filter(id => C.get(id).inMap || C.get(id).small);
+  resetStates([...ids, ...(hasState ? ST.keys() : [])]);
+  paintConf(cats);
+  const box = $('#atGroups'); box.innerHTML = '';
+  for (const g of ATLAS_GROUPS){
+    const b = document.createElement('button'); b.textContent = g.name; b.dataset.g = g.id;
+    b.setAttribute('aria-pressed', atlasSel.has(g.id)); box.append(b);
+  }
+  // Gesamtwerte
+  const mains = ATLAS_GROUPS.filter(g => atlasSel.has(g.id));
+  const items = mains.flatMap(g => g.id === 'state' ? [...ST.keys()] : ids.filter(id => g.id !== 'flags' || hasFlag(id)));
+  const played = new Set(items.filter(id => levelOf(atlasCats(), id) >= 0)).size;
+  const conf = Math.round(mains.reduce((s, g) => s + confidence(g.cats, 'world') * (g.id === 'state' ? ST.size : 1), 0) / Math.max(1, mains.reduce((s, g) => s + (g.id === 'state' ? ST.size : 1), 0)));
+  $('#aSum').textContent = `${conf} % sicher · ${played} von ${new Set(items).size} schon gespielt`;
+  const w = weakKeys(mains.map(g => g.main), 'world');
+  $('#bWeak').textContent = `Schwächen üben (${w.length} Fragen)`;
+  $('#bWeak').disabled = !w.length;
+}
+$('#atGroups').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const g = b.dataset.g;
+  if (atlasSel.has(g)){ if (atlasSel.size === 1) return toast('Mindestens eine Kategorie muss an sein', 'bad'); atlasSel.delete(g); } else atlasSel.add(g);
+  renderAtlas(); atlasInfo(null);
+});
+function atlasPick(p){
+  let id = null, best = Infinity;
+  const layers = atlasSel.has('state') ? ['sdots','dots'] : ['dots'];
+  for (const f of map.queryRenderedFeatures([[p.x-12,p.y-12],[p.x+12,p.y+12]], {layers})){
+    const q = map.project(f.geometry.coordinates), d = Math.hypot(q.x-p.x, q.y-p.y);
+    if (d < best){ best = d; id = f.properties.sid || f.properties.cid; }
+  }
+  if (!id || best > 11){
+    const st = atlasSel.has('state') ? map.queryRenderedFeatures(p, {layers:['sfill']}).find(f => ST.has(f.properties.sid)) : null;
+    const co = map.queryRenderedFeatures(p, {layers:['fill']}).find(f => C.has(f.properties.cid));
+    id = st ? st.properties.sid : co ? co.properties.cid : id;
+  }
+  if (id) atlasInfo(id);
+}
+function atlasInfo(id){
+  const box = $('#aInfo');
+  if (!id){ box.innerHTML = '<div class="hint">Tippe ein Land an, um zu sehen, wie sicher du es kannst.</div>'; return; }
+  stopAllPulses(); pulse(id, 1200);
+  const it = getItem(id), isState = ST.has(id);
+  box.innerHTML = '<div class="ih"><div><b></b><small></small></div></div><div class="rows"></div>';
+  if (!isState && hasFlag(id)) box.querySelector('.ih').prepend(flagImg(id));
+  box.querySelector('b').textContent = it.name;
+  box.querySelector('small').textContent = isState ? `${SC[it.cc].term} ${SC[it.cc].inName}` : `Hauptstadt: ${it.cap}`;
+  const rows = box.querySelector('.rows');
+  for (const g of ATLAS_GROUPS){
+    if (isState !== (g.id === 'state')) continue;
+    if (g.id === 'flags' && !hasFlag(id)) continue;
+    const v = levelOf(g.cats, id);
+    const r = document.createElement('div'); r.className = 'r';
+    r.innerHTML = `<b></b><div class="bar2"><i style="width:${v < 0 ? 0 : Math.round(v / 4 * 100)}%;background:${v < 0 ? 'transparent' : confColor(v)}"></i></div><span>${v < 0 ? 'noch nie gefragt' : Math.round(v / 4 * 100) + ' %'}</span>`;
+    r.querySelector('b').textContent = g.name; rows.append(r);
+  }
+}
+$('#bAtlas').onclick = openAtlas;
+$('#bAtlasBack').onclick = closeAtlas;
+$('#bWeak').onclick = () => {
+  const mains = ATLAS_GROUPS.filter(g => atlasSel.has(g.id)).map(g => g.main);
+  const w = weakKeys(mains, 'world'); if (!w.length) return;
+  atlasOpen = false; $('#atlas').hidden = true;
+  newGame(w, {label:'Schwächen-Training', cats: mains, region:'world'});
+};
+// Antippen des Globus neben dem Menü öffnet die Weltkarte
+$('#menu').addEventListener('click', e => { if (e.target === $('#menu')) openAtlas(); });
+$('#bHist').onclick = openHist;
+$('#bHistBack').onclick = () => showMenu();
 function hideChoices(){ $('#choices').hidden = true; document.body.classList.remove('choosing'); clearMedia(); }
 function pauseRun(){
   hideChoices();
@@ -1037,21 +1358,20 @@ function pauseRun(){
   clearInterval(ticker); stopAllPulses(); game = null;
 }
 function advanceSilently(){ game.idx++; game.locked = false; }
-const bestKey = o => [[...o.cats].sort().join('+'), o.region, o.play, o.play === 'comp' ? o.rule + (o.rule !== 'lives' ? o.dur : '') : ''].join('_');
+const bestKey = o => [[...o.cats].sort().join('+'), o.region, o.play, o.play === 'comp' ? o.rule + (o.rule !== 'lives' ? o.dur : '') + (o.rule !== 'time' && (o.maxLives || 3) !== 3 ? 'L' + o.maxLives : '') : ''].join('_');
 
 function endGame(reason){
   if (!game) return;
   hideChoices();
   clearInterval(ticker); stopAllPulses();
   const secs = elapsed();
-  store.del('run');
   const g = k => Object.values(game.results).filter(v => v === k).length;
   const answered = Object.keys(game.results).length;
   const key = bestKey(game);
   const best = store.get('best') || {};
   let record = false;
   const reg = regName(game.region);
-  $('#rTitle').textContent = `${catName(game.cats)} · ${reg} · ${isComp() ? 'Wettkampf ' + RULES[game.rule] : (game.label || 'Lernen')}`;
+  $('#rTitle').textContent = `${catName(game.cats)} · ${reg} · ${isComp() ? 'Wettkampf ' + ruleText(game) : (game.label || 'Lernen')}`;
   if (isComp()){
     if (!best[key] || game.score > best[key].score){ record = !!best[key] || game.score > 0; best[key] = {score: game.score}; }
     $('#rBig').textContent = game.score;
@@ -1090,6 +1410,9 @@ function endGame(reason){
   $('#hud').style.display = 'none'; $('#tools').style.display = 'none';
   $('#result').hidden = false;
   game.locked = true; game.ended = true;
+  putRun({rid: game.rid || 'r' + Date.now().toString(36), status:'done', cats: game.cats, region: game.region, play: game.play, rule: game.rule, dur: game.dur,
+    maxLives: game.maxLives, label: game.label, stateC: game.stateC, created: game.created, when: Date.now(),
+    sum: {big: $('#rBig').textContent, sub: $('#rSub').textContent, answered, secs: Math.round(secs)}});
 }
 
 // ---------- Statistik, Streak & Erfolge ----------
@@ -1130,29 +1453,29 @@ const ICONS = {
 const pl = (n, a, b) => n === 1 ? a : b;
 const nf = n => n.toLocaleString('de-DE');
 const ACH = [
-  {id:'rounds', g:'Einstieg', name:'Rundendreher', icon:'flag', goals:[1,10,50,200,1000], d:n => `${nf(n)} ${pl(n,'Runde','Runden')} beenden`, v:() => S.rounds},
-  {id:'run', g:'Einstieg', name:'Volltreffer', icon:'target', goals:[10,25,50,100,250], d:n => `${n} Fragen hintereinander sofort richtig`, v:() => S.bestRun},
-  {id:'regions', g:'Einstieg', name:'Weltenbummler', icon:'globe', goals:[2,4,7], d:n => n === 7 ? 'In allen 7 Regionen eine Runde beenden' : `In ${n} Regionen eine Runde beenden`, v:() => S.regions.length},
-  {id:'perfect', g:'Können', name:'Perfekte Runde', icon:'star', goals:[1,3,10,25,50], d:n => `${n} ${pl(n,'Runde','Runden')} ganz ohne Fehler (ab 10 Fragen)`, v:() => S.perfect},
-  {id:'conts', g:'Können', name:'Kontinent-Meister', icon:'crown', goals:[1,2,3,4,6], d:n => n === 6 ? 'Alle 6 Regionen mit 100 % Sicherheit (Länder)' : `${n} ${pl(n,'Region','Regionen')} mit 100 % Sicherheit (Länder)`, v:() => REGIONS.filter(r => r.id !== 'world' && confidence(['country'], r.id) === 100).length},
-  {id:'world', g:'Können', name:'Kartograf', icon:'map', unit:' %', goals:[25,50,75,90,100], d:n => `${n} % Sicherheit bei allen Ländern der Welt`, v:() => confidence(['country'], 'world')},
-  {id:'caps', g:'Können', name:'Hauptstadt-Profi', icon:'city', unit:' %', goals:[25,50,75,90,100], d:n => `${n} % Sicherheit bei allen Hauptstädten der Welt`, v:() => confidence(['capital'], 'world')},
-  {id:'small', g:'Können', name:'Zwergen-Jäger', icon:'dots', goals:[5,10,20,25,SMALL.length], d:n => n === SMALL.length ? `Alle ${n} Kleinstaaten sofort richtig gefunden` : `${n} Kleinstaaten sofort richtig gefunden`, v:() => knownCount(SMALL)},
-  {id:'states', g:'Können', name:'Landeskundler', icon:'map', goals:[10,25,50,100,ST.size], d:n => n === ST.size ? `Alle ${n} Bundesländer, Kantone und Bundesstaaten sofort richtig` : `${n} Bundesländer, Kantone oder Bundesstaaten sofort richtig`, v:() => (S.known.state || []).length},
-  {id:'flags', g:'Können', name:'Flaggen-Experte', icon:'flag', goals:[25,50,100,150,Object.keys(ISO2).length], d:n => n === Object.keys(ISO2).length ? `Alle ${n} Flaggen sofort erkannt` : `${n} verschiedene Flaggen sofort erkannt`,
+  {id:'rounds', g:'Einstieg', name:'Rundendreher', icon:'flag', goals:[10,100,500,1500,5000], d:n => `${nf(n)} ${pl(n,'Runde','Runden')} beenden`, v:() => S.rounds},
+  {id:'run', g:'Einstieg', name:'Volltreffer', icon:'target', goals:[25,75,150,300,600], d:n => `${n} Fragen hintereinander sofort richtig`, v:() => S.bestRun},
+  {id:'regions', g:'Einstieg', name:'Weltenbummler', icon:'globe', goals:[3,5,7], d:n => n === 7 ? 'In allen 7 Regionen eine Runde beenden' : `In ${n} Regionen eine Runde beenden`, v:() => S.regions.length},
+  {id:'perfect', g:'Können', name:'Perfekte Runde', icon:'star', goals:[3,15,50,150,400], d:n => `${n} ${pl(n,'Runde','Runden')} ganz ohne Fehler (ab 20 Fragen)`, v:() => S.perfect},
+  {id:'conts', g:'Können', name:'Kontinent-Meister', icon:'crown', goals:[1,2,3,5,6], d:n => n === 6 ? 'Alle 6 Regionen mit 100 % Sicherheit (Länder)' : `${n} ${pl(n,'Region','Regionen')} mit 100 % Sicherheit (Länder)`, v:() => REGIONS.filter(r => r.id !== 'world' && confidence(['country'], r.id) === 100).length},
+  {id:'world', g:'Können', name:'Kartograf', icon:'map', unit:' %', goals:[40,70,90,97,100], d:n => `${n} % Sicherheit bei allen Ländern der Welt`, v:() => confidence(['country'], 'world')},
+  {id:'caps', g:'Können', name:'Hauptstadt-Profi', icon:'city', unit:' %', goals:[40,70,90,97,100], d:n => `${n} % Sicherheit bei allen Hauptstädten der Welt`, v:() => confidence(['capital'], 'world')},
+  {id:'small', g:'Können', name:'Zwergen-Jäger', icon:'dots', goals:[10,20,30,SMALL.length - 5,SMALL.length], d:n => n === SMALL.length ? `Alle ${n} Kleinstaaten sofort richtig gefunden` : `${n} Kleinstaaten sofort richtig gefunden`, v:() => knownCount(SMALL)},
+  {id:'states', g:'Können', name:'Landeskundler', icon:'map', goals:[25,60,90,115,ST.size], d:n => n === ST.size ? `Alle ${n} Bundesländer, Kantone und Bundesstaaten sofort richtig` : `${n} Bundesländer, Kantone oder Bundesstaaten sofort richtig`, v:() => (S.known.state || []).length},
+  {id:'flags', g:'Können', name:'Flaggen-Experte', icon:'flag', goals:[50,100,150,185,Object.keys(ISO2).length], d:n => n === Object.keys(ISO2).length ? `Alle ${n} Flaggen sofort erkannt` : `${n} verschiedene Flaggen sofort erkannt`,
     v:() => new Set(['flag','flagPick','flagTiles','flagPixel','flagFake'].flatMap(k => S.known[k] || [])).size},
-  {id:'fakes', g:'Können', name:'Fälschungsjäger', icon:'shield', goals:[5,25,50,100,150], d:n => `${n} echte Flaggen zwischen Fälschungen sofort erkannt`, v:() => (S.known.flagFake || []).length},
-  {id:'island', g:'Können', name:'Inselkönig', icon:'palm', goals:[5,10,15,20,ISLANDS.length], d:n => n === ISLANDS.length ? `Alle ${n} Inselstaaten in Pazifik und Karibik gefunden` : `${n} Inselstaaten in Pazifik und Karibik gefunden`, v:() => knownCount(ISLANDS)},
-  {id:'blitz', g:'Wettkampf', name:'Blitzmerker', icon:'bolt', goals:[10,20,30,40,50], d:n => `${n} Punkte in einer 1-Minuten-Runde`, v:() => S.blitz},
-  {id:'flawless', g:'Wettkampf', name:'Unverwundbar', icon:'shield', goals:[1,3,10,25,50], d:n => `${n}× eine Runde mit Leben beenden, ohne eins zu verlieren`, v:() => S.flawless},
-  {id:'combo', g:'Wettkampf', name:'Serientäter', icon:'chain', goals:[10,25,50,100,200], d:n => `Eine Serie von ${n} im Wettkampf`, v:() => S.bestComp},
-  {id:'records', g:'Wettkampf', name:'Rekordjäger', icon:'trophy', goals:[1,5,15,30,60], d:n => `${n}× einen eigenen Rekord knacken`, v:() => S.records},
-  {id:'days', g:'Dranbleiben', name:'Tagesform', icon:'flame', goals:[3,7,30,100,365], d:n => `${n} Tage am Stück spielen`, v:() => S.bestDay},
-  {id:'answers', g:'Dranbleiben', name:'Fleißig', icon:'stack', goals:[100,500,1000,5000,10000], d:n => `${nf(n)} Fragen beantworten`, v:() => S.answered},
-  {id:'comeback', g:'Dranbleiben', name:'Comeback', icon:'redo', goals:[1,10,25,50,100], d:n => `${n}× etwas sofort richtig, das vorher 3× falsch war`, v:() => S.comebacks},
-  {id:'mixed', g:'Dranbleiben', name:'Gemischtes Doppel', icon:'shuffle', goals:[1,3,10,25,50], d:n => `${n} gemischte ${pl(n,'Runde','Runden')} mit mindestens 90 %`, v:() => S.mixed90},
+  {id:'fakes', g:'Können', name:'Fälschungsjäger', icon:'shield', goals:[25,60,110,160,Object.keys(ISO2).length], d:n => `${n} echte Flaggen zwischen Fälschungen sofort erkannt`, v:() => (S.known.flagFake || []).length},
+  {id:'island', g:'Können', name:'Inselkönig', icon:'palm', goals:[10,15,20,ISLANDS.length - 3,ISLANDS.length], d:n => n === ISLANDS.length ? `Alle ${n} Inselstaaten in Pazifik und Karibik gefunden` : `${n} Inselstaaten in Pazifik und Karibik gefunden`, v:() => knownCount(ISLANDS)},
+  {id:'blitz', g:'Wettkampf', name:'Blitzmerker', icon:'bolt', goals:[20,35,50,65,80], d:n => `${n} Punkte in einer 1-Minuten-Runde`, v:() => S.blitz},
+  {id:'flawless', g:'Wettkampf', name:'Unverwundbar', icon:'shield', goals:[3,15,50,150,300], d:n => `${n}× eine Runde mit Leben ohne Lebensverlust beenden (ab 20 Fragen)`, v:() => S.flawless},
+  {id:'combo', g:'Wettkampf', name:'Serientäter', icon:'chain', goals:[25,75,150,300,500], d:n => `Eine Serie von ${n} im Wettkampf`, v:() => S.bestComp},
+  {id:'records', g:'Wettkampf', name:'Rekordjäger', icon:'trophy', goals:[3,15,50,100,200], d:n => `${n}× einen eigenen Rekord knacken`, v:() => S.records},
+  {id:'days', g:'Dranbleiben', name:'Tagesform', icon:'flame', goals:[7,30,100,250,500], d:n => `${n} Tage am Stück spielen`, v:() => S.bestDay},
+  {id:'answers', g:'Dranbleiben', name:'Fleißig', icon:'stack', goals:[500,5000,20000,50000,100000], d:n => `${nf(n)} Fragen beantworten`, v:() => S.answered},
+  {id:'comeback', g:'Dranbleiben', name:'Comeback', icon:'redo', goals:[10,50,150,400,1000], d:n => `${n}× etwas sofort richtig, das vorher 3× falsch war`, v:() => S.comebacks},
+  {id:'mixed', g:'Dranbleiben', name:'Gemischtes Doppel', icon:'shuffle', goals:[3,15,50,150,300], d:n => `${n} gemischte ${pl(n,'Runde','Runden')} mit mindestens 95 % (ab 40 Fragen)`, v:() => S.mixed90},
   {id:'night', g:'Spaß', name:'Nachteule', icon:'moon', goals:[1], d:() => 'Zwischen Mitternacht und 4 Uhr spielen', v:() => S.night},
-  {id:'sat', g:'Spaß', name:'Satellitenauge', icon:'sat', goals:[1,5,25], d:n => `${n} ${pl(n,'Runde','Runden')} komplett in der Satellitenansicht`, v:() => S.satRounds},
+  {id:'sat', g:'Spaß', name:'Satellitenauge', icon:'sat', goals:[5,50,200], d:n => `${n} ${pl(n,'Runde','Runden')} komplett in der Satellitenansicht (ab 20 Fragen)`, v:() => S.satRounds},
 ];
 const TOTAL_TIERS = ACH.reduce((s, a) => s + a.goals.length, 0);
 // Welche Farbe/Stärke hat Stufe t (1-basiert)? Erfolge mit weniger Stufen enden trotzdem bei Gold.
@@ -1160,6 +1483,11 @@ const tierInfo = (a, t) => { const off = a.goals.length >= 5 ? 0 : a.goals.lengt
 let achTier = store.get('ach') || {};      // erreichte Stufe je Erfolg
 let achSeen = store.get('achSeen') || {};  // schon mit Animation gezeigt
 const reached = a => { const v = a.v(); let t = 0; a.goals.forEach((g, i) => { if (v >= g) t = i + 1; }); return t; };
+// Version 2 der Erfolge: deutlich höhere Ziele – erreichte Stufen einmal neu bewerten
+if (store.get('achVer') !== 2){
+  for (const a of ACH){ const t = reached(a); if ((achTier[a.id] || 0) > t) achTier[a.id] = t; if ((achSeen[a.id] || 0) > t) achSeen[a.id] = t; }
+  store.set('ach', achTier); store.set('achSeen', achSeen); store.set('achVer', 2);
+}
 const unseenCount = () => ACH.filter(a => (achTier[a.id] || 0) > (achSeen[a.id] || 0)).length;
 const earnedTiers = () => ACH.reduce((s, a) => s + (achTier[a.id] || 0), 0);
 
@@ -1201,11 +1529,11 @@ function recordRound(reason, record, pctFirst, answered){
   S.rounds++;
   for (const r of regParts(game.region)) if (!S.regions.includes(r)) S.regions.push(r);
   const allFirst = answered > 0 && Object.values(game.results).every(v => v === 1);
-  if (reason === 'done' && !game.label && allFirst && game.queue.length >= 10) S.perfect++;
-  if (isComp() && game.rule !== 'time' && game.lives === 3 && answered > 0) S.flawless++;
+  if (reason === 'done' && !game.label && allFirst && game.queue.length >= 20) S.perfect++;
+  if (isComp() && game.rule !== 'time' && game.lives === (game.maxLives || 3) && answered >= 20) S.flawless++;
   if (isComp() && game.rule !== 'lives' && game.dur === 60) S.blitz = Math.max(S.blitz, game.score);
-  if (game.cats.length > 1 && answered >= 20 && pctFirst >= 90) S.mixed90++;
-  if (game.satAll && answered >= 10) S.satRounds++;
+  if (game.cats.length > 1 && answered >= 40 && pctFirst >= 95) S.mixed90++;
+  if (game.satAll && answered >= 20) S.satRounds++;
   if (record) S.records++;
   saveStats();
 }
@@ -1232,7 +1560,13 @@ function nextBanner(){
 }
 
 // Menü-Leiste: Streak + Erfolge
+function renderHistPill(){
+  const n = openRuns().length;
+  $('#bHist').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#a9bcc4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Verlauf${n ? ` <small>${n} offen</small>` : ''}`;
+}
 function renderTopRow(){
+  renderHistPill();
+  $('#bAtlas').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#3fae7a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>Weltkarte <small>${confidence(['country'], 'world')} % sicher</small>`;
   const st = currentStreak(), today = S.lastDay === dayStr();
   $('#streakPill').innerHTML = `<svg viewBox="0 0 24 24"><path d="${'M12 21c-4 0-7-2.6-7-6.5 0-3.5 3-5.5 3.5-9 2.5 1.5 3.5 3.5 3.5 5.5 1-1 1.5-2.2 1.5-3.5 2.8 2 4.5 4.5 4.5 7 0 3.9-2 6.5-6 6.5z'}" fill="${today ? '#ff8a3d' : 'none'}" stroke="${today ? '#ff8a3d' : '#58747f'}" stroke-width="2"/></svg>${st} <small>${st === 1 ? 'Tag' : 'Tage'}${!today && st ? ' · heute noch spielen' : ''}</small>`;
   const e = earnedTiers(), n = unseenCount();
@@ -1461,17 +1795,19 @@ function syncMenu(){
   document.querySelectorAll('[data-key]').forEach(g => g.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', String(settings[g.dataset.key]) === b.dataset.val)));
   $('#compOpts').hidden = settings.play !== 'comp';
   $('#durOpts').hidden = settings.rule === 'lives';
+  $('#livesOpts').hidden = settings.rule === 'time';
+  $('#livesStep').hidden = settings.livesMode !== 'custom';
+  $('#durStep').hidden = settings.dur !== 'custom';
+  $('#livesVal').textContent = `${settings.customLives} ${settings.customLives === 1 ? 'Leben' : 'Leben'}`;
+  $('#durVal').textContent = fmt(settings.customDur);
+  $('#livesStep [data-d="-1"]').disabled = settings.customLives <= 1; $('#livesStep [data-d="1"]').disabled = settings.customLives >= 20;
+  $('#durStep [data-d="-30"]').disabled = settings.customDur <= 30; $('#durStep [data-d="30"]').disabled = settings.customDur >= 1800;
   buildRegions();
-  const key = bestKey(settings);
+  const key = bestKey({...settings, dur: effDur(), maxLives: effLives()});
   const best = (store.get('best') || {})[key];
   $('#best').textContent = !best ? '' : settings.play === 'comp' ? `Rekord hier: ${best.score} Punkte` : `Bestwert hier: ${best.pct} % in ${fmt(best.secs)}`;
-  const run = loadRun();
-  $('#resume').hidden = !run;
-  if (run){
-    const what = run.play === 'comp' ? `Wettkampf ${RULES[run.rule]} · ${run.score} Punkte` : (run.label || 'Lernen');
-    $('#resumeInfo').textContent = `${catName(run.cats)} · ${regName(run.region)} · ${what} · ${Math.min(run.idx + 1, run.queue.length)} von ${run.queue.length}`;
-  }
-  if (ready){ resetStates(activeFor(settings.cats, settings.region)); if (settings.proj === 'flat') fitRegion(settings.region, 400); }
+  renderOpenBox();
+  if (ready){ const act = activeFor(settings.cats, settings.region); resetStates(act); paintConf(settings.cats, new Set(act)); if (settings.proj === 'flat') fitRegion(settings.region, 400); }
 }
 // Im Menü dreht sich der Globus langsam
 let spinOn = false, spinLast = 0;
@@ -1487,21 +1823,28 @@ function stopSpin(){ spinOn = false; }
 function showMenu(){
   hideChoices();
   startSpin();
-  $('#achSheet').hidden = true;
+  $('#achSheet').hidden = true; $('#histSheet').hidden = true;
   renderTopRow();
   placeBanner();
   $('#hud').style.display = 'none'; $('#tools').style.display = 'none'; $('#result').hidden = true;
   $('#menu').hidden = false;
+  $('#menu').scrollTop = 0;   // offene Runden oben sofort sichtbar
+  $('#toast').className = '';
   syncMenu();
 }
 document.querySelectorAll('[data-key]').forEach(g => g.addEventListener('click', e => {
   const b = e.target.closest('.opt'); if (!b) return;
-  const k = g.dataset.key; settings[k] = k === 'dur' ? +b.dataset.val : b.dataset.val;
+  const k = g.dataset.key; settings[k] = k === 'dur' && b.dataset.val !== 'custom' ? +b.dataset.val : b.dataset.val;
   store.set('settings', settings);
   if (k === 'view') applyView();
   if (k === 'proj' && map) map.setProjection({type: settings.proj === 'flat' ? 'mercator' : 'globe'});
   syncMenu();
 }));
+// Plus/Minus für eigene Leben (1–20) und eigene Zeit (0:30–30:00)
+$('#livesStep').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return;
+  settings.customLives = Math.max(1, Math.min(20, settings.customLives + +b.dataset.d)); store.set('settings', settings); syncMenu(); });
+$('#durStep').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return;
+  settings.customDur = Math.max(30, Math.min(1800, settings.customDur + +b.dataset.d)); store.set('settings', settings); syncMenu(); });
 $('#regions').addEventListener('click', e => {
   const b = e.target.closest('.opt'); if (!b) return;
   const id = b.dataset.region, cur = regParts(settings.region);
@@ -1509,17 +1852,11 @@ $('#regions').addEventListener('click', e => {
   else if (cur.includes(id)) settings.region = cur.length > 1 ? regKey(cur.filter(x => x !== id)) : 'world';
   else settings.region = regKey([...cur.filter(x => x !== 'world'), id]); store.set('settings', settings); syncMenu(); });
 $('#bStart').onclick = () => {
-  const qs = questionsFor(settings.cats, settings.region);
+  const qs = settings.play === 'weak' ? weakKeys(settings.cats, settings.region) : questionsFor(settings.cats, settings.region);
   if (!qs.length){ toast('Für diese Auswahl gibt es keine Fragen. Wähle eine andere Region.', 'bad', 2500); return; }
-  store.del('run'); newGame(qs);
+  if (settings.play === 'weak') return newGame(qs, {label:'Schwächen-Training'});
+  newGame(qs);
 };
-$('#bResume').onclick = () => {
-  const run = loadRun(); if (!run) return;
-  game = run; settings.cats = run.cats; settings.region = run.region; store.set('settings', settings);
-  if (game.idx >= game.queue.length) return showMenu();
-  begin();
-};
-$('#bDiscard').onclick = () => { store.del('run'); syncMenu(); };
 $('#bAgain').onclick = () => newGame(questionsFor(game.cats, game.region, game.stateC));
 $('#bRetryMiss').onclick = () => newGame(game.missIds, {label:'Fehler-Runde'});
 $('#bResAch').onclick = openAch;
